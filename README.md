@@ -9,6 +9,8 @@ Contents
 Deploy on Vercel
 1. Put this folder in a Git repository (or run `vercel` inside it).
 2. In the Vercel project settings, add the environment variable ANTHROPIC_API_KEY.
+   If the key works across workspaces (the Console says so when you create it), also add
+   ANTHROPIC_WORKSPACE_ID (starts with wrkspc_). A key created for one workspace doesn't need it.
    Optional: ANTHROPIC_MODEL (default claude-sonnet-5-5).
 3. Deploy. The page calls /api/chat; the key never reaches the browser.
 
