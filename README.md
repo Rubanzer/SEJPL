@@ -20,3 +20,7 @@ Google Drive links
 data/links.json maps a source file name to its Google Drive link, e.g.
 {"IMG-20251112-WA0181.jpg": "https://drive.google.com/file/d/..../view"}
 When a file is listed there, its source panel shows "Open in Google Drive".
+
+Source
+- src/        the page in pieces; run `sh src/build.sh` to rebuild index.html
+- pipeline/   the Python that turned the WhatsApp exports into data/ (name cleaning in clean.py and build_hub.py; PLC analysis in pipeline/plc/). Paths inside point to the working machine they were run on.
