@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEJPL plant dashboard</title>
+<meta name="claude:search" content="A plant dashboard for a sponge iron factory with two rotary kilns. The Today screen shows the latest day's production, what needs action, and each kiln's health; other tabs cover production, each kiln, lab quality, raw material and permits, dispatch and stock, and data health. Every chart can be re-cut by measure, time and split, and every point opens the original WhatsApp message or photo behind it. A chat panel answers questions with sources. MonoEdge product styling, blue and white, works on phone and desktop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--blue:#204494;--ice:#85a9dd;
+--bg:light-dark(#f2f3f6,#050505);--card:light-dark(#ffffff,#151515);--muted:light-dark(#f5f6f8,#1f1f1f);--tint:light-dark(#eaf0fb,#14213d);
+--ink:light-dark(#0b0b0b,#f2f2f2);--ink2:light-dark(#4a4a4a,#b5b5b5);--ink3:light-dark(#6b6b6b,#8f8f8f);--accent:light-dark(#204494,#85a9dd);
+--line:light-dark(#e4e5e9,#2a2a2a);--line2:light-dark(#b9bcc2,#4a4a4a);
+--ok:light-dark(#1a6b3f,#5cc08a);--warn:light-dark(#8a5500,#e0a23c);--bad:light-dark(#a3232b,#f08a8a);
+--okbg:light-dark(#e6f3ec,#10261a);--warnbg:light-dark(#fbf1df,#2b2110);--badbg:light-dark(#fbe7e8,#2e1416);
+--c1:light-dark(#2f5fc4,#6f97e6);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);
+--c5:light-dark(#ee7fac,#e24d8b);--c6:light-dark(#008a17,#0aac23);--c7:light-dark(#6a4ce2,#9887ef);--c8:light-dark(#ec4647,#eb6263);--cx:light-dark(#9a9da3,#6b6b6b);
+--disp:"Monument Extended","Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--sans:"Helvetica Neue",Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--mono);overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0}
+.lbl{font-size:11px;line-height:16px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.n{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.side{background:var(--blue);color:#fff;display:flex;flex-direction:column;gap:20px;padding:22px 14px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px;min-height:30px}
+.brand img{height:24px;width:auto}.brand span{font-family:var(--disp);letter-spacing:.1em;font-size:14px}
+.plant{padding:0 8px}.plant b{display:block;font-family:var(--disp);font-weight:400;font-size:19px;line-height:1.2}.plant small{color:#c9d6ef;font-size:12px}
+.nav{display:grid;gap:2px}
+.nav button{display:flex;align-items:center;gap:12px;background:none;border:0;border-radius:6px;color:#dbe4f5;padding:10px 12px;text-align:left;cursor:pointer;min-height:44px;font-size:13px}
+.nav button:hover{background:rgb(255 255 255/.08)}
+.nav button[aria-current=page]{background:#fff;color:var(--blue);font-weight:500}
+.nav svg{width:20px;height:20px;flex:none}
+.side .foot{margin-top:auto;display:grid;gap:8px}
+.askb{background:#fff;color:var(--blue);border:0;border-radius:6px;padding:10px 12px;font-weight:500;cursor:pointer;min-height:44px;display:flex;gap:10px;align-items:center;font-size:13px}
+.main{padding:20px clamp(14px,3vw,36px) 80px;display:grid;gap:18px;align-content:start}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;background:var(--bg);padding:6px 0 10px}
+.top h1{font-size:clamp(22px,3vw,30px);line-height:1.15}
+.top .sub{font-size:12px;color:var(--ink3);margin-top:2px}
+.pick{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+details.dd{position:relative}
+details.dd>summary{list-style:none;cursor:pointer;background:var(--card);border:1px solid var(--line2);border-radius:999px;padding:7px 14px;font-size:12px;display:flex;align-items:center;gap:8px;min-height:38px;white-space:nowrap}
+details.dd>summary::-webkit-details-marker{display:none}
+details.dd>summary svg{width:14px;height:14px}
+details.dd[open]>summary{border-color:var(--accent)}
+.ddp{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:8px;min-width:250px;box-shadow:0 10px 30px rgb(0 0 0/.14);display:grid;gap:2px}
+.ddp button.o{background:none;border:0;border-radius:6px;text-align:left;padding:9px 10px;cursor:pointer;font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.ddp button.o:hover{background:var(--muted)}.ddp button.o[aria-pressed=true]{background:var(--tint);color:var(--accent);font-weight:500}
+.ddp .cust{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 4px 4px;border-top:1px solid var(--line);margin-top:4px}
+.ddp input[type=date]{border:1px solid var(--line2);border-radius:6px;padding:6px;font-size:12px;background:var(--card);width:100%}
+.ddp .cust button{grid-column:1/-1}
+.srch{position:relative;flex:1 1 240px;max-width:400px}
+.srch input{width:100%;font-size:14px;background:var(--card);border:1px solid var(--line2);border-radius:999px;padding:9px 14px 9px 36px;min-height:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23888' stroke-width='1.8'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l4 4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:12px center}
+.srch .ddp{left:0;right:auto;width:100%;min-width:300px;max-height:420px;overflow:auto}
+.srch a.o{display:grid;gap:1px;padding:8px 10px;border-radius:6px;text-decoration:none;color:var(--ink);font-size:13px}.srch a.o:hover{background:var(--muted)}.srch a.o .muted{font-size:11px}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:-6px}
+.subtabs a{border:1px solid var(--line2);background:var(--card);border-radius:999px;padding:7px 14px;font-size:12px;text-decoration:none;color:var(--ink);min-height:36px;display:inline-flex;align-items:center}
+.subtabs a[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+a.lk{color:var(--accent);text-decoration:none;border-bottom:1px dotted currentColor}a.lk:hover{border-bottom-style:solid}
+table.sortable th[data-s]{cursor:pointer}table.sortable th[data-dir=desc]::after{content:' ▼'}table.sortable th[data-dir=asc]::after{content:' ▲'}
+.phead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.phead h2{font-size:clamp(22px,3vw,30px);line-height:1.15}
+.chips2{display:flex;flex-wrap:wrap;gap:6px}.chips2 a,.chips2 span{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:12px;text-decoration:none;color:var(--ink)}.chips2 a:hover{border-color:var(--accent)}.chips2 b{font-weight:500}
+.tabbar{display:none}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{display:none}
+ .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--card);border-top:1px solid var(--line);overflow-x:auto;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+ .tabbar button{flex:1 0 76px;background:none;border:0;display:grid;justify-items:center;gap:2px;font-size:10px;color:var(--ink3);padding:6px 2px;min-height:52px;cursor:pointer}
+ .tabbar button svg{width:20px;height:20px}.tabbar button[aria-current=page]{color:var(--accent);font-weight:500}
+ .mhead{display:flex!important}}
+.mhead{display:none;align-items:center;gap:10px;background:var(--blue);color:#fff;margin:-20px calc(-1*clamp(14px,3vw,36px)) 0;padding:12px clamp(14px,3vw,36px)}
+.mhead b{font-family:var(--disp);font-weight:400;font-size:16px}.mhead .askb{margin-left:auto;min-height:36px;padding:6px 12px}
+</style>
+<div class="app">
+<aside class="side">
+<div class="brand"><img class="logo" alt="MonoEdge" hidden><span class="logotxt">MONOEDGE</span></div>
+<div class="plant"><b>SEJPL plant</b><small>Sponge iron · 2 rotary kilns</small></div>
+<nav class="nav" id="nav" aria-label="Pages"></nav>
+<div class="foot"><button class="askb" data-ask type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5h16v11H9l-5 4z"/></svg>Ask about the data</button></div>
+</aside>
+<main class="main">
+<div class="mhead"><b>SEJPL plant</b><button class="askb" data-ask type="button">Ask</button></div>
+<div class="top"><div><h1 id="ptitle">Today</h1><div class="sub" id="psub"></div></div>
+<div class="srch"><input id="q" type="search" placeholder="Search a supplier, buyer, truck, permit or person" aria-label="Search" autocomplete="off"><div class="ddp" id="qres" hidden></div></div>
+<div class="pick" id="picks">
+<details class="dd" id="dd-period"><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span id="periodtxt">Last 90 days</span></summary><div class="ddp" id="periodp"></div></details>
+<details class="dd" id="dd-kiln"><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 15h18v4H3zM6 15V9l3-3h6l3 3v6"/></svg><span id="kilntxt">Both kilns</span></summary><div class="ddp" id="kilnp"></div></details>
+</div></div>
+<div id="subtabs"></div>
+<div id="page" style="display:grid;gap:18px"></div>
+</main>
+</div>
+<nav class="tabbar" id="tabbar" aria-label="Pages"></nav>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;display:grid;align-content:start;min-width:0}
+.card>.hd{display:flex;gap:8px 12px;align-items:center;justify-content:space-between;padding:14px 16px 0;flex-wrap:wrap}
+.card>.hd h2{font-size:16px;line-height:1.3;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card>.bd{padding:12px 16px 16px;display:grid;gap:12px}
+.info{position:relative;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--line2);color:var(--ink3);font:500 11px var(--mono);cursor:help;background:none;flex:none}
+.info:hover,.info:focus{color:var(--accent);border-color:var(--accent)}
+.info .pop{display:none;position:absolute;left:0;top:26px;width:min(320px,70vw);background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:10px 12px;font:12px/1.5 var(--mono);color:var(--ink2);z-index:20;text-align:left;box-shadow:0 8px 24px rgb(0 0 0/.12)}
+.info:hover .pop,.info:focus .pop{display:block}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.empty{display:grid;place-items:center;min-height:200px;color:var(--ink3);font-size:13px;text-align:center;padding:20px}
+.pill{justify-self:start;width:max-content;max-width:100%;white-space:normal!important;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.n0{background:var(--muted);color:var(--ink3)}
+.pill svg{width:12px;height:12px}
+.big{font-family:var(--mono);font-weight:500;font-size:clamp(34px,5vw,48px);line-height:1;letter-spacing:-.02em}
+.big small{font-size:16px;color:var(--ink3);font-weight:400;margin-left:4px;letter-spacing:0}
+.mid{font-weight:500;font-size:26px;line-height:1.1}.mid small{font-size:13px;color:var(--ink3);font-weight:400;margin-left:3px}
+.muted{color:var(--ink3);font-size:12px}
+.click{cursor:pointer}.click:hover{border-color:var(--accent)}
+button.card{text-align:left;font:inherit;color:inherit;padding:0}
+</style>
+
+<style>
+.mix{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;background:var(--muted)}
+.mix span{display:block;height:100%}
+.mixl{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--ink2)}
+.mixl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.mini{display:flex;align-items:flex-end;gap:3px;height:70px}
+.mini button{flex:1;border:0;padding:0;background:var(--c1);border-radius:3px 3px 0 0;cursor:pointer;opacity:.45;min-width:4px}
+.mini button.last{opacity:1}.mini button:hover{opacity:.85}
+.acts{display:grid;gap:8px}
+.act{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);cursor:pointer;text-align:left}
+.act:hover{border-color:var(--accent)}
+.act .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center}
+.act .ic svg{width:18px;height:18px}
+.act.bad .ic{background:var(--badbg);color:var(--bad)}.act.warn .ic{background:var(--warnbg);color:var(--warn)}.act.n0 .ic{background:var(--muted);color:var(--ink3)}
+.act b{display:block;font-weight:500;font-size:13px}.act span{font-size:12px;color:var(--ink3)}
+.act .go{color:var(--ink3)}
+.kc{display:grid;gap:10px;padding:16px}
+.kc .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kc h3{font-size:17px}
+.kc .nums{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.spark{width:100%;height:42px;display:block}
+.fresh{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.fresh.old{background:var(--warnbg);border-color:transparent;color:var(--warn)}
+.tabs2{display:flex;gap:6px;flex-wrap:wrap}
+.tabs2 button{border:1px solid var(--line2);background:var(--card);border-radius:999px;padding:7px 14px;font-size:12px;cursor:pointer;min-height:36px}
+.tabs2 button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+</style>
+
+<style>
+.ex .hd .tools{display:flex;gap:6px;align-items:center}
+.sumb{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--card);border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer;min-height:34px;max-width:100%}
+.sumb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sumb[aria-expanded=true]{background:var(--tint);border-color:var(--accent);color:var(--accent)}
+.sumb svg{width:14px;height:14px;flex:none}
+.vw{display:inline-flex;border:1px solid var(--line2);border-radius:999px;padding:2px;background:var(--card)}
+.vw button{background:none;border:0;border-radius:999px;width:32px;height:28px;display:grid;place-items:center;cursor:pointer;color:var(--ink3)}
+.vw button[aria-pressed=true]{background:var(--blue);color:#fff}
+.vw svg{width:16px;height:16px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;margin:12px 16px 0;padding:12px;background:var(--muted);border-radius:10px}
+.step{display:grid;gap:4px}
+.step .lbl b{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--blue);color:#fff;font-size:10px;margin-right:6px;letter-spacing:0}
+.sel{appearance:none;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;border:1px solid var(--line2);border-radius:8px;padding:6px 30px 6px 10px;font-size:12px;min-height:36px;max-width:240px;cursor:pointer}
+details.ms{position:relative}
+details.ms>summary{list-style:none;background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:6px 10px;font-size:12px;min-height:36px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+details.ms>summary::-webkit-details-marker{display:none}
+details.ms>summary b{font-weight:500;color:var(--accent)}
+.msp{position:absolute;z-index:12;top:calc(100% + 4px);left:0;background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:8px;min-width:240px;max-height:320px;overflow:auto;display:grid;gap:2px;box-shadow:0 10px 30px rgb(0 0 0/.14)}
+.msp label{display:flex;gap:8px;align-items:center;font-size:12px;padding:5px 6px;border-radius:6px;cursor:pointer}
+.msp label:hover{background:var(--muted)}
+.msp .acts2{display:flex;gap:10px;padding:4px 6px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.msp .acts2 button{background:none;border:0;color:var(--accent);cursor:pointer;font-size:12px;padding:2px 0}
+.msp input[type=search]{border:1px solid var(--line2);border-radius:6px;padding:5px 8px;font-size:12px;background:var(--card);width:100%}
+.tg{display:flex;gap:6px;align-items:center;font-size:12px;cursor:pointer;min-height:36px}
+.axcap{font-size:12px;color:var(--ink2);line-height:1.5}.axcap b{font-weight:500;color:var(--ink)}
+.chart{position:relative;width:100%;min-height:260px}
+.chart svg{display:block;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font-size:12px;z-index:5;min-width:160px;box-shadow:0 6px 18px rgb(0 0 0/.14)}
+.tip .r{display:flex;gap:10px;align-items:center;justify-content:space-between}.tip .r span:first-child{display:flex;gap:6px;align-items:center}
+.tip i,.sw{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none}
+.ax text{fill:var(--ink3);font:11px var(--mono)}.ax path{display:none}.ax line{stroke:var(--line2)}
+.gl line{stroke:var(--line)}.gl path{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chipb{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px 5px 8px;font-size:12px;cursor:pointer}
+.chipb b{font-weight:500}.chipb.off{opacity:.4}.chipb.off .sw{background:var(--cx)!important}
+details.st>summary{cursor:pointer;font-size:12px;color:var(--accent);list-style:none;width:max-content}
+details.st>summary::-webkit-details-marker{display:none}
+.leg{border-collapse:collapse;width:100%;font-size:12px;margin-top:8px}
+.leg th{font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+.leg th:first-child,.leg td:first-child{text-align:left}
+.leg td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+</style>
+
+<style>
+table.t{border-collapse:collapse;width:100%;font-size:12px}
+.t th{font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--ink3);background:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.t td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.t .r{text-align:right}
+.t tbody tr[data-info]{cursor:pointer}.t tbody tr[data-info]:hover td{background:var(--muted)}
+.bars{display:grid}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 7.5em;gap:12px;align-items:center;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 4px;text-align:left;cursor:pointer}
+.bar:hover{background:var(--muted)}
+.bar .nm{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar .nm span{display:block;font-size:11px;color:var(--ink3)}
+.bar .tr{height:10px;background:var(--muted);border-radius:5px;position:relative;overflow:hidden}
+.bar .fl{position:absolute;inset:0 auto 0 0;border-radius:5px}
+.bar .vv{font-size:12px;text-align:right;font-weight:500}.bar .vv span{display:block;font-weight:400;font-size:11px;color:var(--ink3)}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 6.5em}.bar .tr{grid-column:1/-1;grid-row:2}}
+.pcard{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px;background:var(--card);text-align:left;cursor:pointer}
+.pcard:hover{border-color:var(--accent)}
+.pcard .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.pcard .tr{height:8px;background:var(--muted);border-radius:4px;overflow:hidden}.pcard .fl{height:100%;border-radius:4px}
+.tl{display:grid}
+.tl button{display:grid;grid-template-columns:5.5em auto minmax(0,1fr);gap:10px;align-items:start;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 4px;text-align:left;cursor:pointer;font-size:12px}
+.tl button:hover{background:var(--muted)}
+.tl .dt{color:var(--ink3)}
+.tl .tx{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.badge{display:inline-block;font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;padding:1px 6px;border:1px solid currentColor;border-radius:2px}
+.badge.bad{color:var(--bad)}.badge.warn{color:var(--warn)}.badge.ok{color:var(--ok)}.badge.n0{color:var(--ink3)}
+</style>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgb(0 0 0/.35);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);background:var(--card);border-left:1px solid var(--line2);z-index:41;display:flex;flex-direction:column}
+.drawer .hd{background:var(--blue);color:#fff;padding:16px 20px;display:flex;gap:12px;align-items:flex-start}
+.drawer .hd .lbl{color:#c9d6ef}.drawer .hd h2{font-size:18px;line-height:1.25;color:#fff;margin-top:2px}.drawer .hd .big{font-size:22px;font-weight:500;margin-top:6px}
+.x{margin-left:auto;background:none;border:1px solid #fff;color:#fff;border-radius:8px;min-width:40px;min-height:40px;cursor:pointer;font-size:18px}
+.drawer .bd{overflow:auto;padding:20px;display:grid;gap:20px;align-content:start}
+.drawer h3{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;color:var(--ink3);margin-bottom:6px}
+.drawer p{margin:0;font-size:13px}
+.src{border:1px solid var(--line);border-radius:10px;background:var(--muted);overflow:hidden}
+.src .meta{padding:12px 14px;display:grid;gap:3px;font-size:12px}
+.src .meta .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.src .meta .path{color:var(--ink3);overflow-wrap:anywhere}
+.src .nt{font-size:12px;color:var(--warn);padding:0 14px 10px}
+.src img{display:block;width:100%;height:auto;cursor:zoom-in;border-top:1px solid var(--line);background:#fff}
+.src pre{margin:0;padding:12px 14px;border-top:1px solid var(--line);white-space:pre-wrap;font:12px/1.5 var(--mono);background:var(--card);max-height:300px;overflow:auto}
+.src .acts{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+.btn{border:1px solid var(--line2);background:var(--card);border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;min-height:34px;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
+.btn.p{background:var(--blue);border-color:var(--blue);color:#fff}
+.lightbox{position:fixed;inset:0;background:rgb(0 0 0/.85);z-index:60;display:grid;place-items:center;padding:16px;cursor:zoom-out}
+.lightbox img{max-width:100%;max-height:100%;background:#fff}
+.chat{position:fixed;right:16px;bottom:16px;width:min(440px,calc(100% - 32px));height:min(640px,calc(100% - 100px));background:var(--card);border:1px solid var(--line2);border-radius:12px;z-index:50;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 30px rgb(0 0 0/.18)}
+.chat .hd{background:var(--blue);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px}.chat .hd h2{font-size:15px;color:#fff}
+.chat .log{flex:1;overflow:auto;padding:16px;display:grid;gap:12px;align-content:start}
+.msg{font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.u{justify-self:end;background:var(--muted);padding:8px 12px;border-radius:10px;max-width:85%}
+.msg.a{border-left:3px solid var(--c1);padding-left:12px}
+.msg .cite{display:inline-block;font-size:11px;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:0 6px;margin:0 2px;cursor:pointer;background:none;white-space:nowrap}
+.chat form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.chat textarea{flex:1;font:16px/1.4 var(--mono);color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:8px;resize:none;height:60px}
+.chat .send{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:0 16px;cursor:pointer;font-size:12px;min-width:64px}
+.sugg{display:flex;flex-wrap:wrap;gap:6px}.sugg button{font-size:12px;border:1px solid var(--line2);background:none;border-radius:999px;padding:6px 12px;cursor:pointer;text-align:left}
+</style>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden role="dialog" aria-labelledby="dtitle">
+<div class="hd"><div><div class="lbl">Where this comes from</div><h2 id="dtitle"></h2><div class="big n" id="dvalue"></div></div><button class="x" id="dclose" aria-label="Close">×</button></div>
+<div class="bd" id="dbody"></div>
+</aside>
+<div class="lightbox" id="lightbox" hidden><img id="lbimg" alt="Original document"></div>
+<section class="chat" id="chat" hidden aria-label="Ask about this data">
+<div class="hd"><h2>Ask about the plant data</h2><button class="x" id="cclose" aria-label="Close chat">×</button></div>
+<div class="log" id="clog">
+<div class="msg a">Ask in plain words. Answers are worked out from the same data as these charts, and every source is linked so you can open the original.</div>
+<div class="sugg" id="sugg">
+<button type="button">Why was production low in early December?</button>
+<button type="button">Compare Fe(M) of Kiln 1 and Kiln 2 by campaign</button>
+<button type="button">Which coal source had the lowest ash?</button>
+<button type="button">Who bought the most sponge iron in November 2026?</button>
+</div></div>
+<form id="cform"><textarea id="cin" placeholder="Type a question" aria-label="Question"></textarea><button class="send" type="submit">Ask</button></form>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f0=d3.format(',.0f'),f1=d3.format(',.1f'),f2=d3.format(',.2f'),f3=d3.format('.3f');
+const nf=(v,f=f1)=>v==null||isNaN(v)?'—':f(v);
+const pD=d3.utcParse('%Y-%m-%d'),pM=d3.utcParse('%Y-%m');
+const dl=s=>s?d3.utcFormat('%-d %b %Y')(pD(String(s).slice(0,10))):'—';
+const ds_=s=>s?d3.utcFormat('%-d %b')(pD(String(s).slice(0,10))):'—';
+const ml=s=>d3.utcFormat('%b %Y')(pM(s));
+const addD=(iso,k)=>new Date(Date.parse(iso)+k*864e5).toISOString().slice(0,10);
+const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5)+1;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const PAL=['--c1','--c2','--c3','--c4','--c5','--c6','--c7','--c8'];
+const KILN={'K-01':'Kiln 1','K-02':'Kiln 2','Both':'Both kilns'};
+const kname=v=>KILN[v]||v;
+const todayLocal=()=>{const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
+const I={
+ warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>',
+ down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7l6 6 4-4 6 6M20 10v5h-5"/></svg>',
+ tool:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 6a4 4 0 0 0 5 5l-8 8-3-3 8-8a4 4 0 0 0-2-2z"/></svg>',
+ doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>',
+ ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l5 5 9-10"/></svg>',
+ go:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"/></svg>',
+ tune:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
+ line:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l5-6 4 3 8-9"/></svg>',
+ bars:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/></svg>',
+ table:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M3 14.5h18M9 5v14"/></svg>'};
+const info=t=>`<span class="info" tabindex="0" aria-label="About this">?<span class="pop">${esc(t)}</span></span>`;
+
+/* ---------- data ---------- */
+const D={};const loading={};
+const load=n=>loading[n]||(loading[n]=fetch('data/'+n+'.json').then(r=>{if(!r.ok)throw new Error(n);return r.json()}).then(j=>D[n]=j));
+let DOCS=null,docsP=null;const loadDocs=()=>docsP||(docsP=fetch('data/docs.json').then(r=>r.json()).then(d=>DOCS=d));
+
+/* ---------- period and kiln ---------- */
+const G={from:null,to:null,kiln:'all',preset:'90',page:'today',latest:null,earliest:null};
+const inRange=d=>d&&d>=G.from&&d<=G.to;
+const kilnOK=k=>G.kiln==='all'||k===G.kiln||k==='Both';
+const PRESETS=[['7','Last 7 days'],['30','Last 30 days'],['90','Last 90 days'],['182','Last 6 months'],['365','Last 12 months'],['all','All data']];
+function setPreset(p){G.preset=p;G.to=G.latest;G.from=p==='all'?G.earliest:addD(G.latest,-(+p-1));syncPick();route()}
+function syncPick(){
+  $('#periodtxt').textContent=G.preset?PRESETS.find(x=>x[0]===G.preset)[1]:`${ds_(G.from)} – ${ds_(G.to)}`;
+  $('#kilntxt').textContent=G.kiln==='all'?'Both kilns':kname(G.kiln);
+  $('#periodp').innerHTML=PRESETS.map(([k,l])=>`<button class="o" type="button" data-p="${k}" aria-pressed="${G.preset===k}">${l}<span class="muted">${k==='all'?'':''}</span></button>`).join('')+
+   `<div class="cust"><span class="lbl" style="grid-column:1/-1">Custom dates</span><input type="date" id="from" value="${G.from}" min="${G.earliest}" max="${G.latest}" aria-label="From"><input type="date" id="to" value="${G.to}" min="${G.earliest}" max="${G.latest}" aria-label="To"><button class="btn p" type="button" id="applyd">Apply</button></div>`;
+  $('#kilnp').innerHTML=[['all','Both kilns'],['K-01','Kiln 1'],['K-02','Kiln 2']].map(([k,l])=>`<button class="o" type="button" data-k="${k}" aria-pressed="${G.kiln===k}">${l}</button>`).join('');
+  $('#picks').hidden=['today','team-health','team-names','team-people','make-signals','buy-suppliers'].includes(G.page)||G.page.startsWith('p-');$('#dd-kiln').hidden=!['make-production','make-kilns','make-quality'].includes(G.page);
+}
+$('#periodp').onclick=e=>{const b=e.target.closest('[data-p]');if(b){$('#dd-period').open=false;setPreset(b.dataset.p)}
+  if(e.target.id==='applyd'){const a=$('#from').value,b2=$('#to').value;if(a&&b2&&a<=b2){G.from=a;G.to=b2;G.preset='';$('#dd-period').open=false;syncPick();route()}}};
+$('#kilnp').onclick=e=>{const b=e.target.closest('[data-k]');if(b){G.kiln=b.dataset.k;$('#dd-kiln').open=false;syncPick();route()}};
+document.addEventListener('click',e=>{document.querySelectorAll('details.dd[open],details.ms[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});
+
+/* ---------- explorer ---------- */
+const DSET={
+ q:{file:'x_q',label:'Cooler discharge lab tests (about every 2 hours)',k:'k',scope:'kiln',per:'test',cols:[['d','Date',dl],['t','Time'],['k','Kiln',kname],['camp','Campaign'],['cday','Campaign day'],['fe','Fe(M) (%)',f2],['nm','Non-magnetic (%)',f2],['s','Sulphur (%)',f3],['conf','Confidence']],
+   dims:{k:['Kiln',kname],camp:['Campaign'],conf:['Confidence']},
+   metrics:{fe:['Fe(M), metallic iron','%','mean',2,'Share of the sponge that is metallic iron, in % of its weight. Higher is better.'],nm:['Non-magnetic share','%','mean',2,'Share of what leaves the kiln that is not magnetic (char, ash, unreduced ore), in % of weight. Lower is better.'],mag:['Magnetic share','%','mean',2,'Worked out as 100 minus the non-magnetic share: the part of the kiln discharge that is sponge, in % of weight.'],s:['Sulphur','%','mean',3,'Sulphur in the sponge, in % of weight. Buyers want it low.'],fuse:['Fused material','%','mean',2,'Lumps fused together, in % of weight. Only some sheets record it.'],_n:['Number of lab tests','tests','count',0,'How many tests were posted in each period.']}},
+ ph:{file:'x_ph',label:'Product house lab tests (hourly)',k:'k',kexact:true,scope:'kiln',per:'test',cols:[['d','Date',dl],['t','Time'],['k','Kiln',kname],['cday','Campaign day'],['fe','Fe(M) (%)',f2],['s','Sulphur (%)',f3],['fuse','Fused (%)',f2]],
+   dims:{k:['Kiln',kname]},metrics:{fe:['Fe(M), metallic iron','%','mean',2,'Metallic iron in the finished product, in % of weight.'],s:['Sulphur','%','mean',3,'Sulphur in the finished product, in % of weight.'],fuse:['Fused material','%','mean',2,'Fused lumps in the finished product, in % of weight.'],_n:['Number of lab tests','tests','count',0,'How many tests were posted in each period.']}},
+ dpr:{file:'x_dpr',label:'Daily production reports (Excel)',k:'k',scope:'kiln',per:'report',cols:[['d','Report date',dl],['hdr','Days covered'],['k','Kiln',kname],['cday','Campaign day'],['y','Yield (%)',f1],['coal','Coal (t per t sponge)',f2],['ore','Ore (t per t sponge)',f2],['sp','Sponge (t)',f1],['loss','Feed loss (min)',f0]],
+   dims:{k:['Kiln',kname]},metrics:{y:['Yield','%','mean',1,'Tonnes of sponge made per 100 t of iron ore fed.'],coal:['Coal used per tonne of sponge','t/t','mean',2,'Tonnes of coal burned for each tonne of sponge. Lower is cheaper.'],ore:['Ore used per tonne of sponge','t/t','mean',2,'Tonnes of iron ore fed for each tonne of sponge. Lower is better.'],dolo:['Dolomite used per tonne of sponge','t/t','mean',3,'Tonnes of dolomite for each tonne of sponge.'],feed:['Ore feed rate','t/h','mean',1,'Tonnes of ore fed into the kiln per hour.'],sp:['Sponge made','t','sum',1,'Tonnes of sponge from this kiln, as written in its daily report.'],lumps:['Sponge lumps made','t','sum',1,'Tonnes of lump-size sponge.'],fines:['Sponge fines made','t','sum',1,'Tonnes of small-size sponge.'],lm:['Low-mag reject','t','sum',1,'Tonnes of reject material.'],loss:['Feed loss','min','sum',0,'Minutes the kiln was not being fed.']}},
+ prod:{file:'x_prod',label:'Bunker unloading messages',scope:'plant',per:'day',cols:[['d','Production day',dl],['a','A-grade (t)',f2],['b','B-grade (t)',f2],['f','Fines (t)',f2],['lm','Low-mag (t)',f2],['t','Total sponge (t)',f2]],dims:{},
+   metrics:{t:['Sponge made, all grades','t','sum',1,'Tonnes of sponge from both kilns together: A-grade + B-grade + fines. One production day runs 10:00 to 10:00.'],a:['A-grade sponge','t','sum',1,'Tonnes of A-grade sponge, both kilns together.'],b:['B-grade sponge','t','sum',1,'Tonnes of B-grade sponge, both kilns together.'],f:['Sponge fines','t','sum',1,'Tonnes of fines, both kilns together.'],lm:['Low-mag reject','t','sum',1,'Tonnes of reject, both kilns together.']},
+   measures:{a:'A-grade',b:'B-grade',f:'Fines',lm:'Low-mag reject'}},
+ feed:{file:'x_feed',label:'Weigh-feeder totalizer reports',k:'k',kexact:true,scope:'kiln',per:'reading',cols:[['d','Date',dl],['k','Kiln',kname],['wf','Weigh feeder'],['m','Material'],['q','Fed (t)',f2]],dims:{m:['Material'],k:['Kiln',kname],wf:['Weigh feeder']},
+   metrics:{q:['Material fed into the kiln','t','sum',1,'Tonnes of ore or coal weighed into the kiln, from the weigh-feeder totalizers.']}},
+ ev:{file:'x_ev',label:'Process messages in the groups',k:'k',scope:'kilnBoth',per:'event',cols:[['d','Date',dl],['k','Kiln',kname],['ty','Event'],['g','Grade'],['det','Message']],dims:{ty:['Event type'],k:['Kiln',kname]},
+   metrics:{_n:['Number of events','events','count',0,'Events reported in the WhatsApp groups: grade changes, breakdowns, bin and blending moves.']}},
+ trk:{file:'x_trk',label:'Truck-wise raw material lab sheets',scope:'none',per:'truck',cols:[['d','Date',dl],['m','Material'],['mine','Mine'],['tr','Trader'],['truck','Truck'],['fe','Fe(T) (%)',f2],['ash','Ash (%)',f2],['fc','Fixed carbon (%)',f2],['mo','Moisture (%)',f2],['how','Name']],dims:{m:['Material'],mine:['Mine'],tr:['Trader'],size:['Size']},
+   metrics:{_n:['Trucks received','trucks','count',0,'Trucks the lab sampled on arrival.'],fe:['Fe(T), total iron in ore','%','mean',2,'Iron in the ore, in % of weight. Higher is better.'],ash:['Ash in coal','%','mean',2,'Part of the coal that does not burn, in % of weight. Lower is better.'],fc:['Fixed carbon in coal','%','mean',2,'Carbon that burns, in % of weight. Higher is better.'],vm:['Volatile matter in coal','%','mean',2,'In % of weight.'],mo:['Moisture','%','mean',2,'Water in the material, in % of weight.'],loi:['Loss on ignition (ore)','%','mean',2,'Weight lost when the ore is heated, in %.']}},
+ dq:{file:'x_dq',label:'Despatch quality sheets',scope:'none',per:'truckload',cols:[['d','Date',dl],['p','Product'],['buyer','Buyer'],['veh','Truck'],['fe','Fe(M) (%)',f2],['s','Sulphur (%)',f3],['nm','Non-magnetic (%)',f2],['q','Quantity (t)',f2]],dims:{p:['Product'],buyer:['Buyer']},
+   metrics:{fe:['Fe(M) of sponge sent','%','mean',2,'Metallic iron in each truckload sent out, in % of weight.'],s:['Sulphur of sponge sent','%','mean',3,'In % of weight.'],nm:['Non-magnetic in sponge sent','%','mean',2,'In % of weight. Lower is better.'],_n:['Truckloads tested','truckloads','count',0,'Truckloads with a despatch quality test.']}},
+ cons:{file:'x_cons',label:'Daily production reports, consumption by source',k:'k',kexact:true,scope:'kiln',per:'report',cols:[['d','Report date',dl],['k','Kiln',kname],['m','Material'],['mine','Source'],['size','Size'],['q','Fed (t)',f1],['days','Days covered']],dims:{m:['Material'],mine:['Source'],k:['Kiln',kname]},
+   metrics:{q:['Material fed, by source','t','sum',1,'Tonnes of each source fed into the kiln, from the daily production reports. Some reports cover 2 days.']}},
+ price:{file:'x_price',label:'Landed price sheets',scope:'none',per:'sheet line',cols:[['d','Period end',dl],['m','Material'],['mine','Mine'],['tr','Trader'],['size','Size'],['basic','Basic (Rs/t)',f0],['freight','Freight (Rs/t)',f0],['landed','Landed (Rs/t)',f0]],dims:{m:['Material'],mine:['Mine'],tr:['Trader'],size:['Size']},
+   metrics:{landed:['Landed price','Rs/t','mean',0,'Cost per tonne at the plant gate: basic price plus freight and charges.'],basic:['Basic price','Rs/t','mean',0,'Price per tonne at the mine.'],freight:['Freight','Rs/t','mean',0,'Transport cost per tonne.']}},
+ sales:{file:'x_sales',label:'Daily sales reports',scope:'none',per:'load',cols:[['d','Date',dl],['p','Product'],['buyer','Buyer'],['dest','Destination'],['veh','Truck'],['q','Quantity (t)',f2],['braw','Buyer as written']],dims:{p:['Product'],buyer:['Buyer'],dest:['Destination']},
+   metrics:{q:['Quantity dispatched','t','sum',1,'Tonnes that left the plant.'],trips:['Truck trips','trips','sum',0,'Number of truck trips written on the sales report.'],_n:['Sales report lines','lines','count',0,'Number of lines on the daily sales reports.']}},
+ stock:{file:'x_stock',label:'Sponge shed stock sheets',scope:'plant',per:'day',cols:[['d','Date',dl],['p','Product'],['o','Opening (t)',f2],['i','In (t)',f2],['x','Out (t)',f2],['c','Closing (t)',f2]],dims:{p:['Product']},
+   metrics:{c:['Closing stock','t','last',1,'Tonnes in the shed at the end of the day. For a week or month, the last day of it.'],i:['Received from the kiln bunkers','t','sum',1,'Tonnes moved into the shed.'],x:['Dispatched from the shed','t','sum',1,'Tonnes sent out.'],o:['Opening stock','t','first',1,'Tonnes in the shed at the start of the day. For a week or month, the first day of it.']}}
+};
+const AGGW={mean:'average',sum:'total',count:'total',last:'latest',first:'first'};
+const fmtU=(v,M)=>v==null||isNaN(v)?'—':(M[1]==='Rs/t'?'Rs ':'')+d3.format(`,.${M[3]}f`)(v)+(M[1]==='%'?'%':M[1]==='Rs/t'?' per t':M[1]?' '+M[1]:'');
+const dsKilnOK=(ds,k)=>G.kiln==='all'||k===G.kiln||(!ds.kexact&&k==='Both');
+function scopeTag(ds){if(ds.scope==='none')return '';if(ds.scope==='plant')return G.kiln==='all'?'<span class="pill n0">Both kilns combined</span>':`<span class="pill warn" title="This source reports both kilns together; the kiln picker cannot split it">Both kilns combined · not split by kiln</span>`;
+  if(G.kiln==='all')return '<span class="pill n0">Both kilns</span>';return `<span class="pill n0">${esc(kname(G.kiln))}${ds.scope==='kilnBoth'?' + events for both kilns':''}</span>`}
+const XOPT={day:'Day',week:'Week',month:'Month',cday:'Campaign day'};
+const weekOf=d=>{const t=pD(d),w=(t.getUTCDay()+6)%7;return new Date(+t-w*864e5).toISOString().slice(0,10)};
+const xKey=(x,r)=>x==='day'?r.d:x==='week'?weekOf(r.d):x==='month'?r.d.slice(0,7):r.cday;
+const xLab=(x,v)=>x==='day'?dl(v):x==='week'?'Week of '+dl(v):x==='month'?ml(v):'Campaign day '+v;
+const domains={};
+function domainOf(ds,dim){const key=ds+'.'+dim;if(domains[key])return domains[key];
+  let vals=[...d3.rollup(D[DSET[ds].file],v=>v.length,r=>r[dim]??'Not stated')].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  if(dim==='k')vals=['K-01','K-02','Both'].filter(v=>vals.includes(v)).concat(vals.filter(v=>!['K-01','K-02','Both'].includes(v)));
+  if(vals.includes('Not stated'))vals=vals.filter(v=>v!=='Not stated').concat(['Not stated']);
+  return domains[key]=vals}
+
+const EX={};let exSeq=0;
+function explorer(cfg){const id='ex'+(++exSeq);
+  const S={metric:cfg.metric,x:cfg.x||'day',split:cfg.split??'',type:cfg.type||'line',smooth:!!cfg.smooth,table:false,open:false,filters:{},hidden:new Set()};
+  if(cfg.filters)for(const[k,v]of Object.entries(cfg.filters))S.filters[k]=new Set(v);
+  EX[id]={cfg,S};
+  return `<section class="card ex" id="${id}"${cfg.span?' style="grid-column:1/-1"':''}><div class="hd"><h2>${esc(cfg.title)}${cfg.desc?info(cfg.desc):''}<span data-scope></span></h2><div class="tools"><button class="sumb" type="button" data-tune aria-expanded="false">${I.tune}<span data-sum></span></button><div class="vw" role="group" aria-label="View">${[['line','Line chart'],['bar','Bar chart'],['table','Table']].map(([k,l])=>`<button type="button" data-view="${k}" aria-label="${l}" title="${l}">${I[k==='bar'?'bars':k]}</button>`).join('')}</div></div></div>`+
+   `<div class="ctl" data-ex="${id}" hidden></div><div class="bd"><div class="axcap" data-axcap></div><div class="chart" data-chart></div><div data-leg></div></div></section>`}
+function selHTML(name,opts,val){return `<select class="sel" data-c="${name}">${opts.map(([v,l])=>`<option value="${esc(v)}"${v===val?' selected':''}>${esc(l)}</option>`).join('')}</select>`}
+function summaryText(id){const {cfg,S}=EX[id],ds=DSET[cfg.ds];const m=S.split==='_m'?'All grades':ds.metrics[S.metric][0];
+  const sp=S.split?(S.split==='_m'?'grade':ds.dims[S.split][0].toLowerCase()):'';const nf_=Object.values(S.filters).reduce((a,s)=>a+(s.size?1:0),0);
+  return `${m} · by ${XOPT[S.x].toLowerCase()}${sp?' · per '+sp:''}${nf_?' · '+nf_+' filter'+(nf_>1?'s':''):''}`}
+function renderCtl(id){const {cfg,S}=EX[id],ds=DSET[cfg.ds],card=$('#'+id),el=card.querySelector('[data-ex]');
+  card.querySelector('[data-sum]').textContent=summaryText(id);card.querySelector('[data-tune]').setAttribute('aria-expanded',String(S.open));el.hidden=!S.open;
+  card.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(S.table?b.dataset.view==='table':b.dataset.view===S.type)));
+  if(!S.open)return;
+  const ms=Object.entries(ds.metrics).map(([k,v])=>[k,v[0]+(v[1]?' ('+v[1]+')':'')]);
+  const xs=(cfg.xs||['day','week','month']).map(k=>[k,XOPT[k]]);
+  const sp=[['','Nothing'],...Object.entries(ds.dims).map(([k,v])=>[k,v[0]])];if(ds.measures)sp.splice(1,0,['_m','Grade']);
+  let h=`<div class="step"><span class="lbl"><b>1</b>Show</span>${S.split==='_m'?'<span class="muted" style="min-height:36px;display:flex;align-items:center">Every grade, in tonnes (set Split by to Nothing to pick one)</span>':selHTML('metric',ms,S.metric)}</div><div class="step"><span class="lbl"><b>2</b>Over</span>${selHTML('x',xs,S.x)}</div><div class="step"><span class="lbl"><b>3</b>Split by</span>${selHTML('split',sp,S.split)}</div>`;
+  const fdims=Object.entries(ds.dims).filter(([k])=>k!=='k');
+  if(fdims.length)h+=`<div class="step"><span class="lbl"><b>4</b>Only show</span><div style="display:flex;gap:6px;flex-wrap:wrap">${fdims.map(([k,v])=>{const sel=S.filters[k];return `<details class="ms" data-dim="${k}"><summary>${esc(v[0])}: <b>${sel&&sel.size?sel.size+' picked':'All'}</b></summary><div class="msp"></div></details>`}).join('')}</div></div>`;
+  if(S.type==='line'&&S.x!=='cday'&&!S.table)h+=`<label class="tg"><input type="checkbox" data-c="smooth"${S.smooth?' checked':''}>Smooth (7-point average)</label>`;
+  el.innerHTML=h}
+function fillMS(det,id){const {cfg,S}=EX[id],dim=det.dataset.dim,dom=domainOf(cfg.ds,dim),sel=S.filters[dim]||new Set(),p=det.querySelector('.msp');
+  const lab=DSET[cfg.ds].dims[dim][1]||(v=>v);
+  p.innerHTML=`<div class="acts2"><button type="button" data-all>Select all</button><button type="button" data-none>Clear</button></div>${dom.length>10?'<input type="search" placeholder="Search" aria-label="Search">':''}`+
+   dom.map(v=>`<label data-v="${esc(v)}"><input type="checkbox" value="${esc(v)}"${sel.has(v)?' checked':''}>${esc(lab(v))}</label>`).join('');
+  const s=p.querySelector('input[type=search]');if(s)s.oninput=()=>p.querySelectorAll('label').forEach(l=>l.hidden=!l.dataset.v.toLowerCase().includes(s.value.toLowerCase()));
+  p.onchange=e=>{if(e&&e.target&&e.target.type==='search')return;S.filters[dim]=new Set([...p.querySelectorAll('input[type=checkbox]:checked')].map(i=>i.value));if(!S.filters[dim].size)delete S.filters[dim];
+    det.querySelector('summary b').textContent=S.filters[dim]?S.filters[dim].size+' picked':'All';$('#'+id).querySelector('[data-sum]').textContent=summaryText(id);S.hidden.clear();drawEx(id)};
+  p.onclick=e=>{if(e.target.matches('[data-all],[data-none]')){const on=e.target.matches('[data-all]');p.querySelectorAll('input[type=checkbox]').forEach(i=>i.checked=on&&!i.closest('label').hidden);p.onchange()}}}
+document.addEventListener('change',e=>{const c=e.target.closest('[data-ex] [data-c]');if(!c)return;const id=c.closest('[data-ex]').dataset.ex,S=EX[id].S,k=c.dataset.c;
+  if(c.type==='checkbox')S[k]=c.checked;else S[k]=c.value;if(k==='split'||k==='metric')S.hidden.clear();if(k==='x'&&S.x==='cday'&&!S.table)S.type='line';renderCtl(id);drawEx(id)});
+document.addEventListener('click',e=>{const card=e.target.closest('section.ex');if(!card)return;const id=card.id,S=EX[id]&&EX[id].S;if(!S)return;
+  if(e.target.closest('[data-tune]')){S.open=!S.open;renderCtl(id);return}
+  const v=e.target.closest('[data-view]');if(v){if(v.dataset.view==='table')S.table=!S.table;else{S.type=v.dataset.view;S.table=false}renderCtl(id);drawEx(id);return}
+  const ch=e.target.closest('[data-sid]');if(ch&&ch.closest('[data-leg]')){const k=ch.dataset.sid;S.hidden.has(k)?S.hidden.delete(k):S.hidden.add(k);drawEx(id)}});
+document.addEventListener('toggle',e=>{const det=e.target;if(det.matches&&det.matches('details.ms')&&det.open)fillMS(det,det.closest('[data-ex]').dataset.ex)},true);
+function drawEx(id){const el=$('#'+id);if(!el)return;const {cfg,S}=EX[id];const R=compute(id),{series,M,agg}=R;
+  const ch=el.querySelector('[data-chart]'),leg=el.querySelector('[data-leg]');
+  const vis=series.filter(s=>!S.hidden.has(s.id));
+  const fv=v=>fmtU(v,M);S._notes=R.notes;S._partial=R.partial;const ds=DSET[cfg.ds];
+  el.querySelector('[data-scope]').innerHTML=cfg.scope!=null?cfg.scope:scopeTag(ds);
+  const per=S.x==='cday'?'campaign day':XOPT[S.x].toLowerCase();const what=S.split==='_m'?'Sponge made by grade':M[0];
+  const how=agg==='mean'?`average of the ${ds.per}s in each ${per}`:agg==='count'?`count per ${per}`:agg==='sum'?`total per ${per}`:agg==='last'?`value on the last day of each ${per}`:`value on the first day of each ${per}`;
+  el.querySelector('[data-axcap]').innerHTML=`<b>${esc(what)}</b> · unit: <b>${esc(M[1]==='%'?'% of weight':M[1]==='t'?'tonnes (t)':M[1]==='t/t'?'tonnes per tonne of sponge':M[1]==='t/h'?'tonnes per hour':M[1]==='min'?'minutes':M[1]==='Rs/t'?'rupees per tonne':M[1])}</b> · ${esc(how)}${S.smooth&&S.type==='line'&&S.x!=='cday'&&!S.table?' · line smoothed over 7 points':''}${Object.values(R.notes).some(n=>n.includes('2 days'))?' · '+(S.type==='line'&&!S.table?'hollow points':'some periods')+' include a report covering 2 days':''}${R.partial.size?(S.type==='bar'&&!S.table?' · faded bars: periods only partly inside your dates':' · the first or last '+per+' is only partly inside your dates'):''}`;
+  if(!vis.some(s=>s.pts.length)){ch.innerHTML=`<div class="empty">Nothing recorded for this choice between ${esc(dl(G.from))} and ${esc(dl(G.to))}.<br>Try a longer period, the other kiln, or fewer filters.</div>`}
+  else if(S.table)tableView(ch,vis,S,fv);else if(S.type==='bar')barChart(ch,vis,S,fv,agg,id);else lineChart(ch,vis,S,fv,id);
+  const tot=agg==='sum'||agg==='count';
+  const st=series.map(s=>{const ys=s.pts.map(p=>p.raw??p.y).filter(v=>v!=null);const all=s.pts.flatMap(p=>p.rows);
+    return{s,main:agg==='last'?ys[ys.length-1]:agg==='first'?ys[0]:tot?d3.sum(ys):(agg==='mean'?d3.mean(all,r=>S.split==='_m'?r[s.id]:r[S.metric]):d3.mean(ys)),lo:d3.min(ys),hi:d3.max(ys),last:ys[ys.length-1],n:d3.sum(s.pts,p=>p.n)}});
+  leg.innerHTML=`<div class="chips">`+st.map(o=>`<button type="button" class="chipb${S.hidden.has(o.s.id)?' off':''}" data-sid="${esc(o.s.id)}" title="${series.length>1?'Click to show or hide':''}"><i class="sw" style="background:${o.s.color}"></i>${esc(o.s.name)} <b class="n">${fv(o.main)}</b><span class="muted">${agg==='mean'?'average per '+esc(DSET[cfg.ds].per):agg==='last'?'latest':agg==='first'?'first':'total in period'}</span></button>`).join('')+`</div>`+
+   `<details class="st"><summary>Lowest, highest and latest</summary><div class="scroll"><table class="leg"><thead><tr><th></th><th>${tot?'Total':agg==='last'?'Average of periods':'Average'}</th><th>Lowest</th><th>Highest</th><th>Latest</th><th>Records</th></tr></thead><tbody>`+
+   st.map(o=>`<tr><td><i class="sw" style="background:${o.s.color};margin-right:6px"></i>${esc(o.s.name)}</td><td class="n">${fv(o.main)}</td><td class="n">${fv(o.lo)}</td><td class="n">${fv(o.hi)}</td><td class="n">${fv(o.last)}</td><td class="n">${f0(o.n)}</td></tr>`).join('')+`</tbody></table></div><p class="muted" style="margin:8px 0 0">${esc(M[4]||'')} From ${esc(DSET[cfg.ds].label.toLowerCase())}. Click any point or bar to see its records and originals.</p></details>`;
+  ch._click=(x,sid)=>openBucket(id,x,sid,R)}
+function compute(id){const {cfg,S}=EX[id],ds=DSET[cfg.ds],M=ds.metrics[S.metric],agg=M[2];
+  let rows=D[ds.file].filter(r=>inRange(r.d)&&(!ds.k||cfg.nokiln||dsKilnOK(ds,r[ds.k])));if(cfg.fix)rows=rows.filter(cfg.fix);
+  for(const[k,set]of Object.entries(S.filters))rows=rows.filter(r=>set.has(r[k]??'Not stated'));
+  if(S.x==='cday')rows=rows.filter(r=>r.cday!=null);
+  const isM=S.split==='_m';const sv=isM?Object.keys(ds.measures):null;
+  const lab=S.split&&!isM?(ds.dims[S.split][1]||(v=>v)):isM?(v=>ds.measures[v]):(()=>M[0]);
+  // series domain and colour, fixed by entity
+  let dom=isM?sv:S.split?domainOf(cfg.ds,S.split):['_all'];
+  const picked=S.split&&S.filters[S.split];if(picked)dom=dom.filter(v=>picked.has(v));if(S.split&&!isM&&S.split!=='k'){const pres=new Set(rows.filter(r=>S.x!=='cday'||r.cday!=null).map(r=>r[S.split]??'Not stated'));dom=dom.filter(v=>pres.has(v))}
+  const keep=new Set(dom.slice(0,7)),fold=dom.length>8;
+  const sk=v=>!fold||keep.has(v)?v:'_other';
+  const groups=new Map();
+  const add=(x,s,val,r)=>{const k=x+'\u0001'+s;let g=groups.get(k);if(!g)groups.set(k,g={x,s,v:[],rows:[]});if(val!=null)g.v.push(val);g.rows.push(r)};
+  for(const r of rows){const x=xKey(S.x,r);if(x==null)continue;
+    if(isM){for(const m of sv)if(r[m]!=null)add(x,m,r[m],r)}
+    else{const val=agg==='count'?1:r[S.metric];if(agg!=='count'&&val==null)continue;add(x,S.split?sk(r[S.split]??'Not stated'):'_all',val,r)}}
+  const red=g=>agg==='mean'?d3.mean(g.v):agg==='count'?g.v.length:agg==='last'?g.v[g.v.length-1]:agg==='first'?g.v[0]:d3.sum(g.v);
+  const pts=[...groups.values()].map(g=>({x:g.x,s:g.s,y:red(g),rows:g.rows,n:g.rows.length}));
+  const sids=[...new Set(pts.map(p=>p.s))];const order=[...dom.filter(v=>sids.includes(sk(v))&&sk(v)===v),...(sids.includes('_other')?['_other']:[]),...(sids.includes('_all')?['_all']:[])];
+  const series=order.map(s=>{const i=s==='_other'?-1:s==='_all'?0:dom.indexOf(s);return{id:s,name:s==='_other'?'Other ('+(dom.length-7)+')':s==='_all'?M[0]:lab(s),color:i<0||i>7?css('--cx'):css(PAL[i]),pts:pts.filter(p=>p.s===s).sort((a,b)=>a.x<b.x?-1:a.x>b.x?1:0)}});
+  // for stock 'last' over buckets need rows sorted by date
+  if(S.smooth&&S.type==='line'&&S.x!=='cday')series.forEach(s=>s.pts=s.pts.map((p,i,a)=>({...p,raw:p.y,y:d3.mean(a.slice(Math.max(0,i-6),i+1),q=>q.y)})));
+  const notes={},partial=new Set();
+  if(S.x==='week'||S.x==='month')for(const k of new Set(pts.map(p=>p.x))){const a=S.x==='week'?k:k+'-01',b=S.x==='week'?addD(k,6):addD(new Date(Date.UTC(+k.slice(0,4),+k.slice(5,7),1)).toISOString().slice(0,10),-1);
+    const lo=a>G.from?a:G.from,hi=b<G.to?b:G.to,ov=days(lo,hi),tot=days(a,b);if(ov<tot){partial.add(k);notes[k]=`partial ${S.x}: ${ov} of ${tot} days fall in your period`}}
+  for(const p of pts)if(p.rows.some(r=>r.days>1)&&!(notes[p.x]||'').includes('2 days'))notes[p.x]=(notes[p.x]?notes[p.x]+'; ':'')+'includes a report covering 2 days';
+  return{series,M,agg,rows,ds,notes,partial}}
+function xScale(S,W,m,keys){if(S.x==='cday')return d3.scaleLinear().domain(d3.extent(keys)).nice().range([m.l,W-m.r]);
+  const p=S.x==='month'?pM:pD;return d3.scaleUtc().domain(d3.extent(keys,k=>p(k))).range([m.l,W-m.r])}
+const xv=(S,k)=>S.x==='cday'?k:(S.x==='month'?pM:pD)(k);
+function axes(svg,x,y,S,W,H,m,fv){svg.append('g').attr('class','gl').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W-m.l-m.r)).tickFormat(''));
+  svg.append('g').attr('class','ax').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format(',~g')));
+  const xa=S.x==='cday'?d3.axisBottom(x).ticks(Math.min(10,Math.floor(W/70))):d3.axisBottom(x).ticks(Math.max(2,Math.floor(W/100))).tickFormat(S.x==='month'?d3.utcFormat('%b %y'):d3.utcFormat('%-d %b'));
+  svg.append('g').attr('class','ax').attr('transform',`translate(0,${H-m.b})`).call(xa)}
+function tipBox(el){let t=el.querySelector('.tip');if(!t){t=document.createElement('div');t.className='tip';el.appendChild(t)}t.hidden=true;
+  return{show(title,items,px,py){t.replaceChildren();const h=document.createElement('div');h.style.fontWeight=500;h.style.marginBottom='4px';h.textContent=title;t.appendChild(h);
+    items.forEach(([c,n,v])=>{const r=document.createElement('div');r.className='r';const a=document.createElement('span');const i=document.createElement('i');i.style.background=c;a.append(i,document.createTextNode(n));const b=document.createElement('span');b.className='n';b.textContent=v;r.append(a,b);t.appendChild(r)});
+    const f=document.createElement('div');f.style.cssText='margin-top:4px;color:var(--ink3)';f.textContent='Click for sources';t.appendChild(f);
+    t.hidden=false;const w=el.clientWidth;t.style.left=(px+16+t.offsetWidth>w?px-16-t.offsetWidth:px+16)+'px';t.style.top=Math.max(0,py-20)+'px'},hide(){t.hidden=true}}}
+function lineChart(el,series,S,fv,id){el.replaceChildren();const W=el.clientWidth||700,H=300,lab=series.length<=4,m={t:12,r:lab?110:14,b:28,l:48};
+  const keys=[...new Set(series.flatMap(s=>s.pts.map(p=>p.x)))].sort((a,b)=>a<b?-1:a>b?1:0);
+  const x=xScale(S,W,m,keys);const ys=series.flatMap(s=>s.pts.map(p=>p.y)).filter(v=>v!=null);
+  let lo=d3.min(ys),hi=d3.max(ys);if(ys.length>20){const sv=ys.slice().sort(d3.ascending);lo=d3.quantile(sv,.005);hi=d3.quantile(sv,.995)}
+  const y=d3.scaleLinear().domain(lo===hi?[lo-1,hi+1]:[lo,hi]).nice().range([H-m.b,m.t]).clamp(true);
+  const svg=d3.select(el).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label','Line chart');
+  axes(svg,x,y,S,W,H,m,fv);
+  const gap=S.x==='day'?2.5*864e5:S.x==='week'?15*864e5:S.x==='month'?40*864e5:3;
+  series.forEach(s=>{const pts=s.pts.map((p,i,a)=>({...p,br:i>0&&(+xv(S,p.x)-+xv(S,a[i-1].x))>gap}));
+    svg.append('path').datum(pts).attr('fill','none').style('stroke',s.color).attr('stroke-width',2).attr('stroke-linejoin','round')
+      .attr('d',d3.line().defined(p=>p.y!=null&&!p.br||false).x(p=>x(xv(S,p.x))).y(p=>y(p.y)));
+    svg.append('path').datum(pts).attr('fill','none').style('stroke',s.color).attr('stroke-width',2)
+      .attr('d',d3.line().defined(p=>p.y!=null).x(p=>x(xv(S,p.x))).y(p=>y(p.y))).attr('opacity',.35).attr('stroke-dasharray','2 3');
+    if(pts.length<40)svg.append('g').selectAll('circle').data(pts.filter(p=>p.y!=null)).join('circle').attr('cx',p=>x(xv(S,p.x))).attr('cy',p=>y(p.y)).attr('r',3).style('fill',s.color).style('stroke',css('--card')).attr('stroke-width',1.5)});
+  if(S._notes)series.forEach(s=>svg.append('g').selectAll('circle').data(s.pts.filter(p=>p.y!=null&&S._notes[p.x]&&S._notes[p.x].includes('2 days'))).join('circle').attr('cx',p=>x(xv(S,p.x))).attr('cy',p=>y(p.y)).attr('r',5).style('fill',css('--card')).style('stroke',s.color).attr('stroke-width',2));
+  if(lab){const ends=series.map(s=>{const p=[...s.pts].reverse().find(q=>q.y!=null);return p?{s,y:y(p.y),x:x(xv(S,p.x))}:null}).filter(Boolean).sort((a,b)=>a.y-b.y);
+    for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<14)ends[i].y=ends[i-1].y+14;
+    ends.forEach(e=>svg.append('text').attr('x',W-m.r+8).attr('y',e.y+4).style('fill',css('--ink2')).style('font','11px var(--mono)').text(e.s.name.length>13?e.s.name.slice(0,12)+'…':e.s.name).append('title').text(e.s.name))}
+  const tip=tipBox(el),rule=svg.append('line').attr('y1',m.t).attr('y2',H-m.b).style('stroke',css('--line2')).attr('opacity',0);
+  const dots=svg.append('g');
+  const near=px=>{const t=x.invert(px);let best=keys[0],bd=Infinity;for(const k of keys){const d=Math.abs(+xv(S,k)-+t);if(d<bd){bd=d;best=k}}return best};
+  svg.append('rect').attr('x',m.l).attr('y',m.t).attr('width',W-m.l-m.r).attr('height',H-m.t-m.b).style('fill','transparent').style('cursor','pointer')
+   .on('mousemove',ev=>{const[px,py]=d3.pointer(ev,el);const k=near(px),cx=x(xv(S,k));rule.attr('x1',cx).attr('x2',cx).attr('opacity',1);
+     const items=series.map(s=>{const p=s.pts.find(q=>q.x===k);return p&&p.y!=null?[s.color,s.name,fv(p.y),p]:null}).filter(Boolean);
+     dots.selectAll('circle').data(items).join('circle').attr('cx',cx).attr('cy',d=>y(d[3].y)).attr('r',5).style('fill',d=>d[0]).style('stroke',css('--card')).attr('stroke-width',2);
+     tip.show(xLab(S.x,k)+(S._notes&&S._notes[k]?' · '+S._notes[k]:''),items.map(i=>i.slice(0,3)),px,py)})
+   .on('mouseleave',()=>{tip.hide();rule.attr('opacity',0);dots.selectAll('circle').remove()})
+   .on('click',ev=>{const[px]=d3.pointer(ev,el);el._click(near(px),null)})}
+function barChart(el,series,S,fv,agg,id){el.replaceChildren();const W=el.clientWidth||700,H=300,m={t:12,r:14,b:28,l:48};
+  const stack=agg==='sum'||agg==='count';
+  const keys=[...new Set(series.flatMap(s=>s.pts.map(p=>p.x)))].sort((a,b)=>a<b?-1:a>b?1:0);
+  const x=d3.scaleBand().domain(keys).range([m.l,W-m.r]).paddingInner(keys.length>60?.05:.2);
+  const val=(s,k)=>{const p=s.pts.find(q=>q.x===k);return p?p.y:null};
+  let ymax=stack?d3.max(keys,k=>d3.sum(series,s=>val(s,k)||0)):d3.max(series.flatMap(s=>s.pts.map(p=>p.y)));let ymin=stack?0:Math.min(0,d3.min(series.flatMap(s=>s.pts.map(p=>p.y))));
+  if(!stack){const all=series.flatMap(s=>s.pts.map(p=>p.y)).filter(v=>v!=null);ymin=d3.min(all)*0.98;ymax=d3.max(all)}
+  const y=d3.scaleLinear().domain([ymin,ymax||1]).nice().range([H-m.b,m.t]);
+  const svg=d3.select(el).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label','Bar chart');
+  svg.append('g').attr('class','gl').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W-m.l-m.r)).tickFormat(''));
+  svg.append('g').attr('class','ax').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format(',~g')));
+  const every=Math.max(1,Math.ceil(keys.length/Math.max(2,Math.floor((W-m.l)/80))));
+  const xf=S.x==='month'?k=>d3.utcFormat('%b %y')(pM(k)):S.x==='cday'?k=>k:k=>d3.utcFormat('%-d %b')(pD(k));
+  svg.append('g').attr('class','ax').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).tickValues(keys.filter((_,i)=>i%every===0)).tickFormat(xf));
+  const bw=x.bandwidth(),gap=bw>6?1:0;
+  if(stack){keys.forEach(k=>{let acc=0;series.forEach(s=>{const v=val(s,k);if(!v)return;const y0=y(acc),y1=y(acc+v);acc+=v;
+      svg.append('rect').attr('x',x(k)).attr('width',bw).attr('y',y1+gap).attr('height',Math.max(0,y0-y1-gap)).attr('rx',bw>8?2:0).style('fill',s.color).attr('opacity',S._partial&&S._partial.has(k)?.45:1)})})}
+  else{const sub=d3.scaleBand().domain(series.map(s=>s.id)).range([0,bw]).padding(.08);
+    series.forEach(s=>s.pts.forEach(p=>{if(p.y==null)return;svg.append('rect').attr('x',x(p.x)+sub(s.id)).attr('width',sub.bandwidth()).attr('y',y(p.y)).attr('height',Math.max(0,y(ymin)-y(p.y))).attr('rx',sub.bandwidth()>8?2:0).style('fill',s.color).attr('opacity',S._partial&&S._partial.has(p.x)?.45:1)}))}
+  const tip=tipBox(el);
+  svg.append('g').selectAll('rect').data(keys).join('rect').attr('x',k=>x(k)-x.step()*x.paddingInner()/2).attr('width',x.step()).attr('y',m.t).attr('height',H-m.b-m.t).style('fill','transparent').style('cursor','pointer')
+   .on('mousemove',(ev,k)=>{const[px,py]=d3.pointer(ev,el);const items=series.map(s=>{const v=val(s,k);return v!=null?[s.color,s.name,fv(v)]:null}).filter(Boolean);if(stack&&items.length>1)items.push([css('--line2'),'Total',fv(d3.sum(series,s=>val(s,k)||0))]);tip.show(xLab(S.x,k)+(S._notes&&S._notes[k]?' · '+S._notes[k]:''),items,px,py)})
+   .on('mouseleave',()=>tip.hide()).on('click',(ev,k)=>el._click(k,null))}
+function tableView(el,series,S,fv){const keys=[...new Set(series.flatMap(s=>s.pts.map(p=>p.x)))].sort((a,b)=>a<b?1:-1);
+  el.innerHTML=`<div class="scroll" style="max-height:420px;overflow:auto"><table class="t"><thead><tr><th>${esc(XOPT[S.x])}</th>${series.map(s=>`<th class="r"><i class="sw" style="background:${s.color};margin-right:6px"></i>${esc(s.name)}</th>`).join('')}</tr></thead><tbody>`+
+   keys.map(k=>`<tr data-k="${esc(k)}" data-info="x"><td>${esc(xLab(S.x,k))}</td>${series.map(s=>{const p=s.pts.find(q=>q.x===k);return `<td class="r n">${p?fv(p.y):'—'}</td>`}).join('')}</tr>`).join('')+'</tbody></table></div>';
+  el.querySelector('tbody').onclick=e=>{const tr=e.target.closest('tr');if(tr)el._click(S.x==='cday'?+tr.dataset.k:tr.dataset.k,null)}}
+function openBucket(id,k,sid,R){const {cfg,S}=EX[id],ds=R.ds;
+  const vis=R.series.filter(s=>!S.hidden.has(s.id));const parts=vis.map(s=>({s,p:s.pts.find(q=>q.x===k)})).filter(o=>o.p);
+  const rows=[...new Set(parts.flatMap(o=>o.p.rows))].sort((a,b)=>(a.d+(a.t||''))<(b.d+(b.t||''))?-1:1);
+  const fv=v=>fmtU(v,R.M);
+  openInfo({title:`${R.M[0]} · ${xLab(S.x,k)}`,value:parts.map(o=>(vis.length>1?o.s.name+': ':'')+fv(o.p.y)).join(' · '),
+    meaning:R.M[4]||'',how:`${{mean:'Average',sum:'Total',count:'Count',last:'Last value',first:'First value'}[R.agg]} of the ${f0(rows.length)} records below${S.split?', split by '+(S.split==='_m'?'grade':ds.dims[S.split][0].toLowerCase()):''}, taken from ${ds.label.toLowerCase()}.`+(ds.scope==='plant'?' This source reports both kilns together; it is not split by kiln.':'')+(S.smooth&&S.type==='line'?' The chart line is smoothed over 7 points; the figures here are for this period alone.':'')+(R.notes&&R.notes[k]?' Note: '+R.notes[k]+'.':''),
+    cols:ds.cols.map(([f,h,fmt])=>({f,h,fmt,n:!!fmt&&fmt!==dl&&fmt!==kname})),rows,src:rows.map(r=>r.doc).filter(Boolean)})}
+
+/* ---------- drawer ---------- */
+const drawer=$('#drawer'),scrim=$('#scrim');let lastFocus=null;
+function closeD(){drawer.hidden=true;scrim.hidden=true;lastFocus&&lastFocus.focus()}
+$('#dclose').onclick=closeD;scrim.onclick=closeD;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#lightbox').hidden)$('#lightbox').hidden=true;else if(!drawer.hidden)closeD()}});
+$('#lightbox').onclick=()=>$('#lightbox').hidden=true;
+function table(cols,rows){return '<div class="scroll"><table class="t"><thead><tr>'+cols.map(c=>`<th class="${c.n?'r':''}">${esc(c.h)}</th>`).join('')+'</tr></thead><tbody>'+
+  rows.map(r=>'<tr>'+cols.map(c=>{const v=r[c.f];return `<td class="${c.n?'r n':''}">${esc(v==null||v===''?'—':c.fmt?c.fmt(v):v)}</td>`}).join('')+'</tr>').join('')+'</tbody></table></div>'}
+async function openInfo(o){lastFocus=document.activeElement;$('#dtitle').textContent=o.title;$('#dvalue').textContent=o.value||'';
+  let h='';if(o.meaning)h+=`<div><h3>What it means</h3><p>${esc(o.meaning)}</p></div>`;if(o.how)h+=`<div><h3>How it is worked out</h3><p>${esc(o.how)}</p></div>`;
+  if(o.warn)h+=`<div><span class="badge warn">Check</span> <span style="font-size:13px">${esc(o.warn)}</span></div>`;
+  if(o.rows&&o.rows.length)h+=`<div><h3>Records${o.rows.length>80?' (first 80 of '+f0(o.rows.length)+')':' ('+o.rows.length+')'}</h3>${table(o.cols,o.rows.slice(0,80))}</div>`;
+  const src=[...new Set(o.src||[])];
+  h+=`<div><h3>Original ${src.length===1?'source':'sources'} (${src.length})</h3><div id="srcs" style="display:grid;gap:12px">${src.length?'<p class="note">Loading the originals…</p>':'<p class="note">No single source file: this figure is calculated from the records above.</p>'}</div></div>`;
+  $('#dbody').innerHTML=h;drawer.hidden=false;scrim.hidden=false;$('#dclose').focus();
+  if(!src.length)return;await loadDocs();$('#srcs').innerHTML=src.slice(0,12).map(srcCard).join('')+(src.length>12?`<p class="note">${src.length-12} more sources not shown. Narrow the period or filters to see them.</p>`:'');fillImgs($('#srcs'))}
+const packs={};const pack=k=>packs[k]||(packs[k]=fetch('p/'+k+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}));
+function fillImgs(root){root.querySelectorAll('img[data-img]').forEach(im=>{const[k,n]=im.dataset.img.split('#');pack(k).then(p=>{if(p[n])im.src='data:image/webp;base64,'+p[n]}).catch(()=>{im.replaceWith(Object.assign(document.createElement('pre'),{textContent:'The photo could not be loaded. Reload and try again.'}))})})}
+let LINKS={};fetch('data/links.json').then(r=>r.ok?r.json():{}).then(j=>{for(const[k,v]of Object.entries(j||{}))if(/^https:\/\//.test(v))LINKS[k]=v}).catch(()=>{});
+function srcCard(id){const d=DOCS[id];if(!d)return `<div class="src"><div class="meta">${esc(id)}<span class="path">Not in the document register.</span></div></div>`;
+  const kind={'text message':'Text message','image':'Photo of a sheet','pdf':'PDF','excel':'Excel file','photo':'Material photo'}[d.kind]||d.kind;
+  let h=`<div class="src"><div class="meta"><div class="top"><span class="badge n0">${esc(kind)}</span><b>${esc(d.type||'')}</b></div><div>${esc(d.chat)} group · ${esc(d.by||'unknown sender')} · ${esc(d.at)}</div>`+(d.title?`<div>${esc(d.title)}</div>`:'')+
+   (d.path?`<div class="path">File: SEJPL / ${esc(d.path.replace(/\\/g,' / '))}</div>`:`<div class="path">Message in the "${esc(d.chat)}" chat export</div>`)+`</div>`;
+  if(d.note)h+=`<div class="nt">Reading note: ${esc(d.note)}</div>`;
+  if(d.img)h+=`<img data-img="${esc(d.img)}" alt="${esc(d.type||'Original document')}">`;
+  if(d.text)h+=`<pre>${esc(d.text)}</pre>`;
+  if(d.kind==='excel')h+=`<pre>Excel daily production report. The figures were read from its cells; open the file from the SEJPL folder to see it.</pre>`;
+  h+=`<div class="acts">`+(d.img?`<button class="btn p" data-zoom>View full size</button>`:'')+(LINKS[d.file]?`<a class="btn" href="${esc(LINKS[d.file])}" target="_blank" rel="noopener">Open in Google Drive</a>`:'')+(d.path?`<button class="btn" data-copy="${esc(d.path)}">Copy file path</button>`:'')+`</div></div>`;return h}
+document.addEventListener('click',e=>{
+  const zb=e.target.closest('[data-zoom]');const im=e.target.closest('.src img')||(zb&&zb.closest('.src').querySelector('img'));if(im){if(im.src){$('#lbimg').src=im.src;$('#lightbox').hidden=false}return}
+  const cp=e.target.closest('[data-copy]');if(cp){navigator.clipboard.writeText(cp.dataset.copy).then(()=>cp.textContent='Copied').catch(()=>cp.textContent='Copy blocked');return}
+  const k=e.target.closest('[data-info]');if(k&&k.dataset.info!=='x'){const[fn,...a]=k.dataset.info.split('|');INFO[fn]&&INFO[fn](...a)}});
+
+/* ---------- shared pieces ---------- */
+const INFO={};
+const sumIn=(rows,f,a,b,flt=()=>true)=>d3.sum(rows.filter(r=>r.d>=a&&r.d<=b&&flt(r)),r=>r[f]||0);
+const meanIn=(rows,f,a,b,flt=()=>true)=>d3.mean(rows.filter(r=>r.d>=a&&r.d<=b&&flt(r)),r=>r[f]);
+function prevRange(){const n=days(G.from,G.to);return[addD(G.from,-n),addD(G.from,-1)]}
+function delta(cur,prev,higherGood=true,lab){lab=lab||`vs previous ${f0(days(G.from,G.to))} days`;if(cur==null||prev==null||!prev)return '';const ch=(cur-prev)/Math.abs(prev)*100;if(Math.abs(ch)<0.5)return `<span class="pill n0">Same as previous period</span>`;
+  const good=(ch>0)===higherGood;return `<span class="pill ${good?'ok':'bad'}" title="Change ${esc(lab)}">${ch>0?'▲':'▼'} ${f1(Math.abs(ch))}% ${esc(lab)}</span>`}
+function stat(o){return `<button class="card click" type="button" data-info="${esc(o.info)}" style="padding:14px 16px;gap:6px;display:grid;align-content:start"><span class="lbl">${esc(o.l)}</span>${o.sc||''}<span class="mid n">${esc(o.v)}<small>${esc(o.u||'')}</small></span><span class="muted">${esc(o.d||'')}</span>${o.prev!==undefined?(o.prev==null?'<span class="pill n0">No earlier data to compare</span>':delta(o.cur,o.prev,o.hg!==false)):''}</button>`}
+const covered=(rows,pa)=>{const e=d3.min(rows,r=>r.d);return e&&e<=pa};
+const kOK=(ds,k)=>dsKilnOK(DSET[ds],k);
+const spark=(vals,c)=>{const v=vals.filter(x=>x!=null);if(v.length<2)return '';const W=200,H=42,x=d3.scaleLinear().domain([0,vals.length-1]).range([2,W-2]),y=d3.scaleLinear().domain(d3.extent(v)).range([H-4,4]);
+  const line=d3.line().defined(d=>d!=null).x((d,i)=>x(i)).y(d=>y(d))(vals);const area=d3.area().defined(d=>d!=null).x((d,i)=>x(i)).y0(H).y1(d=>y(d))(vals);
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${area}" fill="${c}" opacity=".12"/><path d="${line}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`};
+function openPermits(){const C=D.core,newest=d3.max(C.permits,r=>r.last),cut=addD(newest,-45);
+  return C.permits.filter(r=>r.last&&r.last>=cut&&r.pct!=null&&r.pct<98&&!(r.valid&&r.valid<newest)).sort((a,b)=>b.pct-a.pct)}
+const qcols=()=>DSET.q.cols.map(([f,h,fmt])=>({f,h,fmt,n:!!fmt&&fmt!==dl&&fmt!==kname}));
+const colsOf=k=>DSET[k].cols.map(([f,h,fmt])=>({f,h,fmt,n:!!fmt&&fmt!==dl&&fmt!==kname}));
+
+/* ---------- navigation: Today, four areas, profile pages ---------- */
+const ICON={today:'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',make:'M3 15h18v4H3zM6 15V9l3-3h6l3 3v6M9 9h6',buy:'M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1',sell:'M4 19V5M4 19h16M8 15l3-4 3 2 5-6',team:'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6M2 20c0-3 3-5 6-5s6 2 6 5M16 15c3 0 6 2 6 5'};
+const AREAS={make:['Make','Kilns, production and lab quality.',[['production','Production'],['kilns','Kilns'],['quality','Quality lab'],['signals','Kiln 2 signals (PLC)']]],
+ buy:['Buy','Iron ore, coal and dolomite coming in, and who supplies them.',[['suppliers','Suppliers'],['inbound','Trucks and permits'],['feed','Fed by source'],['prices','Prices']]],
+ sell:['Sell','What leaves the plant, to whom, and in what condition.',[['buyers','Buyers'],['dispatch','Dispatch and stock'],['quality','Quality sent']]],
+ team:['Team and data','Who posts what, and how complete the data is.',[['people','People'],['health','Data health'],['names','Name cleaning']]]};
+const VMAP={'make-production':'production','make-kilns':'kilns','make-quality':'quality','make-signals':'signals','buy-suppliers':'suppliers','buy-inbound':'material','buy-feed':'feedsrc','buy-prices':'prices',
+ 'sell-buyers':'buyers','sell-dispatch':'dispatch','sell-quality':'sentq','team-people':'people','team-health':'health','team-names':'names'};
+const KINDS={supplier:'Supplier',buyer:'Buyer',person:'Person',kiln:'Kiln',material:'Material',permit:'Permit',truck:'Truck'};
+const NAV=[['today','Today'],['make','Make'],['buy','Buy'],['sell','Sell'],['team','Team and data']];
+const navHTML=NAV.map(([k,l])=>`<button type="button" data-page="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="${ICON[k]}"/></svg><span>${l}</span></button>`).join('');
+$('#nav').innerHTML=navHTML;$('#tabbar').innerHTML=navHTML;
+const goPage=e=>{const b=e.target.closest('button[data-page]');if(b)location.hash=b.dataset.page};$('#nav').onclick=goPage;$('#tabbar').onclick=goPage;
+addEventListener('hashchange',route);
+const NEED={today:['x_prod','x_q','x_ev','x_stock','x_sales','core'],production:['x_prod','x_dpr','x_feed'],kilns:['x_q','x_dpr','x_ev'],quality:['x_q','x_ph'],material:['x_trk','core'],dispatch:['x_sales','x_stock'],
+ health:['core','x_q','x_prod','x_sales','x_trk','x_dpr','x_feed','x_stock','x_ev','x_ph'],signals:['plc_meta','plc_10m','x_ev'],suppliers:['x_trk','core','x_price','x_cons'],feedsrc:['x_cons'],prices:['x_price','core'],
+ buyers:['x_sales','x_dq'],sentq:['x_dq'],people:[],names:[],
+ supplier:['x_trk','core','x_price','x_cons'],buyer:['x_sales','x_dq'],person:[],kiln:['x_q','x_dpr','x_cons','x_ev','x_feed'],material:['x_trk','core','x_price','x_sales','x_cons','x_stock'],permit:['core','x_trk'],truck:['x_trk','x_sales','x_dq']};
+const slugify=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
+function parseHash(){const h=location.hash.slice(1);if(!h||h==='today')return{page:'today'};
+  if(AREAS[h])return{page:h+'-'+AREAS[h][2][0][0],area:h};
+  const a=h.split('-')[0];if(AREAS[a]&&VMAP[h])return{page:h,area:a};
+  if(KINDS[a])return{page:'profile',kind:a,id:h.slice(a.length+1)};return{page:'today'}}
+let routeN=0;const VIEW={},AFTER={};let CUR={};
+async function route(){const R=parseHash();CUR=R;const my=++routeN;G.page=R.page==='profile'?'p-'+R.kind:R.page;
+  const navk=R.page==='today'?'today':R.area||({supplier:'buy',permit:'buy',material:'buy',truck:'buy',buyer:'sell',person:'team',kiln:'make'}[R.kind]);
+  document.querySelectorAll('#nav button,#tabbar button').forEach(b=>b.setAttribute('aria-current',b.dataset.page===navk?'page':'false'));
+  const key=R.page==='profile'?R.kind:R.page==='today'?'today':VMAP[R.page];
+  let title='Today',sub='',tabs='';
+  if(R.area){title=AREAS[R.area][0];sub=AREAS[R.area][1];tabs=`<div class="tabs2 subtabs" role="tablist">${AREAS[R.area][2].map(([k,l])=>`<a role="tab" href="#${R.area}-${k}" aria-selected="${R.page===R.area+'-'+k}">${l}</a>`).join('')}</div>`}
+  if(R.page==='profile'){title=KINDS[R.kind];sub=''}
+  if(R.page==='profile'){if(!G.saved)G.saved=[G.from,G.to];G.from='2025-11-01';G.to=todayLocal()}else if(G.saved){[G.from,G.to]=G.saved;G.saved=null}
+  $('#ptitle').textContent=title;$('#psub').textContent=sub;$('#subtabs').innerHTML=tabs;syncPick();
+  const need=['entities',...(NEED[key]||[])];
+  if(!need.every(n=>D[n]))$('#page').innerHTML='<div class="card"><div class="empty">Loading the plant data…</div></div>';
+  try{await Promise.all(need.map(load))}catch(e){$('#page').innerHTML='<div class="card"><div class="empty">The data could not be loaded. Reload the page to try again.</div></div>';return}
+  if(my!==routeN)return;Object.keys(EX).forEach(k=>delete EX[k]);
+  let html;try{html=R.page==='profile'?PROFILE[R.kind](R.id):VIEW[key]()}catch(e){console.error(e);html=`<div class="card"><div class="empty">This page could not be shown.</div></div>`}
+  if(R.page==='profile'&&!html)html=`<div class="card"><div class="empty">Nothing in the data matches this link. <a class="lk" href="#today">Back to Today</a></div></div>`;
+  $('#page').innerHTML=html;document.querySelectorAll('section.ex').forEach(c=>{renderCtl(c.id);drawEx(c.id)});
+  const af=R.page==='profile'?AFTER['p_'+R.kind]:AFTER[key];af&&af(R.id);window.scrollTo(0,0)}
+const ro=new ResizeObserver(()=>{clearTimeout(ro.t);ro.t=setTimeout(()=>{Object.keys(EX).forEach(drawEx);if(CUR.page==='make-signals'&&window.drawPLC)drawPLC()},150)});ro.observe($('#page'));
+// sortable list tables
+document.addEventListener('click',e=>{const th=e.target.closest('table.sortable th[data-s]');if(!th)return;const tb=th.closest('table'),i=[...th.parentNode.children].indexOf(th),num=th.classList.contains('r');
+  const dir=th.dataset.dir==='desc'?'asc':'desc';tb.querySelectorAll('th').forEach(x=>delete x.dataset.dir);th.dataset.dir=dir;const body=tb.tBodies[0];
+  [...body.rows].sort((a,b)=>{let x=a.cells[i].dataset.v??a.cells[i].textContent,y=b.cells[i].dataset.v??b.cells[i].textContent;if(num){x=parseFloat(x);y=parseFloat(y);x=isNaN(x)?-Infinity:x;y=isNaN(y)?-Infinity:y}return (x<y?-1:x>y?1:0)*(dir==='asc'?1:-1)}).forEach(r=>body.appendChild(r))});
+// links to profile pages
+const ENT={};function entIndex(){if(ENT.ok)return;const E=D.entities;ENT.sup=new Map(E.suppliers.map(s=>[s.name,s]));ENT.buy=new Map(E.buyers.map(b=>[b.name,b]));ENT.ok=1}
+const lkS=n=>{entIndex();const e=n&&ENT.sup.get(n);return e?`<a class="lk" href="#supplier-${e.id}">${esc(n)}</a>`:esc(n||'—')};
+const lkB=n=>{entIndex();const e=n&&ENT.buy.get(n);return e?`<a class="lk" href="#buyer-${e.id}">${esc(n)}</a>`:esc(n||'—')};
+const lkT=p=>p?`<a class="lk" href="#truck-${esc(p.toLowerCase())}">${esc(p)}</a>`:'—';
+const lkM=m=>m?`<a class="lk" href="#material-${slugify(m)}">${esc(m)}</a>`:'—';
+const lkP=k=>k?`<a class="lk" href="#permit-${esc(k.toLowerCase())}">${esc(k)}</a>`:'—';
+const lkK=k=>`<a class="lk" href="#kiln-${k.toLowerCase()}">${esc(kname(k))}</a>`;
+
+/* ---------- search ---------- */
+let SIDX=null;
+async function buildSearch(){if(SIDX)return SIDX;await Promise.all(['entities','core','x_trk','x_sales'].map(load));entIndex();const E=D.entities;const out=[];
+  E.suppliers.forEach(s=>out.push({k:'supplier',id:s.id,name:s.name,sub:`${s.role==='trader'?'Trader':'Mine or source'} · ${s.mats.join(', ')}`,alt:s.spell.join(' ')}));
+  E.buyers.forEach(b=>out.push({k:'buyer',id:b.id,name:b.name,sub:`Buyer · ${b.lines} sales lines`,alt:b.spell.join(' ')}));
+  E.people.forEach(p=>out.push({k:'person',id:p.id,name:p.name,sub:`Person · ${p.role}`,alt:p.written||''}));
+  ['Iron ore','Coal','Dolomite','Sponge iron','Dolochar','ESP dust','Iron ore fines','Low-mag'].forEach(m=>out.push({k:'material',id:slugify(m),name:m,sub:'Material',alt:''}));
+  ['K-01','K-02'].forEach(k=>out.push({k:'kiln',id:k.toLowerCase(),name:kname(k),sub:'Kiln',alt:k}));
+  D.core.permits.forEach(p=>out.push({k:'permit',id:p.key.toLowerCase(),name:p.key,sub:`Permit · ${p.m||''} · ${p.mine||''}`,alt:(p.l||'')+' '+(p.i||'')}));
+  const tr=d3.rollup([...D.x_trk.map(r=>r.truck),...D.x_sales.map(r=>r.veh)].filter(Boolean),v=>v.length,x=>x);
+  [...tr].forEach(([p,n])=>out.push({k:'truck',id:p.toLowerCase(),name:p,sub:`Truck · ${n} trips`,alt:''}));
+  out.forEach(o=>o.hay=(o.name+' '+o.alt).toLowerCase().replace(/[^a-z0-9 ]/g,''));return SIDX=out}
+const qin=$('#q'),qres=$('#qres');
+qin.addEventListener('focus',()=>buildSearch());
+qin.addEventListener('input',async()=>{const v=qin.value.trim().toLowerCase().replace(/[^a-z0-9 ]/g,'');if(v.length<2){qres.hidden=true;return}
+  const I=await buildSearch();const words=v.split(/\s+/);const hits=I.filter(o=>words.every(w=>o.hay.includes(w))).sort((a,b)=>(a.name.toLowerCase().startsWith(v)?0:1)-(b.name.toLowerCase().startsWith(v)?0:1)||a.name.length-b.name.length).slice(0,12);
+  qres.innerHTML=hits.length?hits.map(h=>`<a class="o" href="#${h.k}-${esc(h.id)}"><span>${esc(h.name)}</span><span class="muted">${esc(h.sub)}</span></a>`).join(''):'<div class="muted" style="padding:8px">Nothing matches.</div>';qres.hidden=false});
+qres.addEventListener('click',e=>{if(e.target.closest('a')){qres.hidden=true;qin.value='';qin.blur()}});
+document.addEventListener('click',e=>{if(!e.target.closest('.srch'))qres.hidden=true});
+qin.addEventListener('keydown',e=>{if(e.key==='Enter'){const a=qres.querySelector('a');if(a){location.hash=a.getAttribute('href').slice(1);qres.hidden=true;qin.value=''}}if(e.key==='Escape'){qres.hidden=true;qin.blur()}});
+
+/* ---------- Today ---------- */
+function kilnState(k){const q=D.x_q.filter(r=>r.k===k);const byDay=d3.rollups(q,v=>({fe:d3.mean(v,r=>r.fe),nm:d3.mean(v,r=>r.nm),n:v.length,rows:v}),r=>r.d).sort((a,b)=>a[0]<b[0]?-1:1);
+  const full=byDay.filter(([,v])=>v.n>=6);const last=full[full.length-1];if(!last)return null;
+  const prev30=full.filter(([d])=>d<last[0]&&d>=addD(last[0],-30));const avg=d3.mean(prev30,([,v])=>v.fe);
+  const lastAny=byDay[byDay.length-1];const ev=D.x_ev.filter(r=>(r.k===k||r.k==='Both')&&['Breakdown','Shutdown'].includes(r.ty)).sort((a,b)=>a.d<b.d?-1:1).pop();
+  return{k,d:last[0],fe:last[1].fe,nm:last[1].nm,n:last[1].n,rows:last[1].rows,avg,low:avg!=null&&last[1].fe<avg-1.5,gapDays:days(last[0],G.latest)-1,lastAny:lastAny[0],spark:full.slice(-30).map(([,v])=>v.fe),ev}}
+function alerts(){const out=[];const P=D.x_prod.filter(r=>r.t!=null).sort((a,b)=>a.d<b.d?-1:1),L=P[P.length-1],prev=P.slice(-8,-1),avg=d3.mean(prev,r=>r.t);
+  if(L&&avg&&L.t<avg*0.8)out.push({lv:'bad',ic:I.down,t:`Production ${f0((1-L.t/avg)*100)}% below normal`,s:`${f1(L.t)} t on ${ds_(L.d)} against a 7-day average of ${f1(avg)} t`,info:'prod|'+L.d});
+  ['K-01','K-02'].forEach(k=>{const s=kilnState(k);if(!s)return;
+    if(s.gapDays>=2)out.push({lv:'warn',ic:I.warn,t:`${kname(k)}: no full day of lab tests since ${ds_(s.d)}`,s:`Fewer than 6 tests a day were posted after that. Check whether the kiln is running.`,info:'kiln|'+k});
+    if(s.low)out.push({lv:'warn',ic:I.warn,t:`${kname(k)} Fe(M) below its usual level`,s:`${f2(s.fe)}% on ${ds_(s.d)}, against ${f2(s.avg)}% over the 30 days before`,info:'kiln|'+k})});
+  const bd=D.x_ev.filter(r=>['Breakdown','Shutdown'].includes(r.ty)&&r.d>=addD(G.latest,-6));
+  if(bd.length)out.push({lv:'warn',ic:I.tool,t:`${bd.length} breakdown or shutdown message${bd.length>1?'s':''} in the last 7 days`,s:bd.slice(-1).map(r=>`${ds_(r.d)} · ${kname(r.k)} · ${(r.det||r.ty).slice(0,70)}`)[0],info:'bd'});
+  const op=openPermits(),hi=op.filter(r=>r.pct>80),exp=op.filter(r=>r.valid&&r.valid<=addD(G.latest,7));
+  if(hi.length||exp.length)out.push({lv:'warn',ic:I.doc,t:`${hi.length} permit${hi.length===1?'':'s'} more than 80% used${exp.length?`, ${exp.length} expiring within a week`:''}`,s:hi.slice(0,2).map(r=>`${r.key} ${r.m} ${f0(r.pct)}%`).join(' · '),info:'kpiperm'});
+  const p1=d3.sum(D.core.review.filter(r=>r.p==='P1'),r=>r.n);if(p1)out.push({lv:'n0',ic:I.doc,t:`${p1} values could change a reported number`,s:'Read with low confidence; a person should check the original',info:'p1'});
+  return out}
+VIEW.today=()=>{const P=D.x_prod.filter(r=>r.t!=null).sort((a,b)=>a.d<b.d?-1:1),L=P[P.length-1],prev=P.slice(-8,-1),avg=d3.mean(prev,r=>r.t),age=days(G.latest,todayLocal())-1;
+  const parts=[['a','A-grade','--c1'],['b','B-grade','--c2'],['f','Fines','--c3'],['lm','Low-mag','--c4']];const tot=d3.sum(parts,([k])=>L[k]||0);
+  const last14=P.slice(-14),mx=d3.max(last14,r=>r.t);const A=alerts();
+  const st=D.x_stock.filter(r=>r.p==='TOTAL (sponge)').sort((a,b)=>a.d<b.d?-1:1);const sL=st[st.length-1];
+  const s7=D.x_sales.filter(r=>r.d>addD(G.latest,-7));const sp7=d3.sum(s7.filter(r=>r.p==='Sponge iron'),r=>r.q||0);
+  const op=openPermits();
+  return `<div class="fresh${age>2?' old':''}">${age>2?I.warn.replace('<svg','<svg width="16" height="16"'):I.ok.replace('<svg','<svg width="16" height="16"')}<span>Latest data is from <b>${esc(dl(G.latest))}</b>${age>0?`, ${age} day${age>1?'s':''} ago`:''}. Everything on this screen is for that day unless it says otherwise.</span></div>`+
+  `<div class="grid g2">`+
+  `<section class="card"><div class="hd"><h2>Made on ${esc(dl(L.d))}${info('Sponge iron from both kilns in the production day starting 10:00, from the bunker unloading message in DRI Production.')}</h2>${avg?delta(L.t,avg,true,'vs 7-day average'):''}</div><div class="bd">`+
+   `<button class="click" type="button" data-info="prod|${esc(L.d)}" style="background:none;border:0;padding:0;text-align:left;display:grid;gap:4px"><span class="big n">${f1(L.t)}<small>tonnes</small></span><span class="muted">7-day average before it: ${nf(avg)} t</span></button>`+
+   `<div class="mix" role="img" aria-label="Grade mix">${parts.map(([k,,c])=>L[k]?`<span style="width:${L[k]/tot*100}%;background:var(${c})"></span>`:'').join('')}</div>`+
+   `<div class="mixl">${parts.map(([k,n,c])=>`<span><i style="background:var(${c})"></i>${n} <b class="n">${nf(L[k])}</b> t</span>`).join('')}</div>`+
+   `<div><div class="lbl" style="margin-bottom:6px">Last 14 days · tap a bar</div><div class="mini">${last14.map((r,i)=>`<button type="button" class="${i===last14.length-1?'last':''}" style="height:${r.t/mx*100}%" data-info="prod|${esc(r.d)}" title="${esc(ds_(r.d))}: ${f1(r.t)} t" aria-label="${esc(ds_(r.d))}: ${f1(r.t)} t"></button>`).join('')}</div>`+
+   `<div style="display:flex;justify-content:space-between" class="muted"><span>${esc(ds_(last14[0].d))}</span><span>${esc(ds_(L.d))}</span></div></div></div></section>`+
+  `<section class="card"><div class="hd"><h2>Needs action${info('Worked out from the data: production 20% or more below its 7-day average; a kiln with no full day of tests for 2 days, or Fe(M) more than 1.5 points below its own 30-day average; breakdown or shutdown messages in the last 7 days; permits over 80% used or expiring within a week; values that need a person to check.')}</h2><span class="pill ${A.some(a=>a.lv==='bad')?'bad':A.length?'warn':'ok'}">${A.length?A.length+' item'+(A.length>1?'s':''):'All clear'}</span></div><div class="bd"><div class="acts">`+
+   (A.length?A.map(a=>`<button type="button" class="act ${a.lv}" data-info="${esc(a.info)}"><span class="ic">${a.ic}</span><span><b>${esc(a.t)}</b><span>${esc(a.s||'')}</span></span><span class="go">${I.go}</span></button>`).join(''):'<p class="muted">Nothing needs action.</p>')+`</div></div></section></div>`+
+  `<div class="grid g2">`+['K-01','K-02'].map((k,i)=>{const s=kilnState(k);if(!s)return `<div class="card"><div class="empty">No lab tests for ${kname(k)}.</div></div>`;
+    const pill=s.gapDays>=2?`<span class="pill warn">No full test day since ${esc(ds_(s.d))}</span>`:s.low?`<span class="pill warn">Below usual</span>`:`<span class="pill ok">${I.ok} Normal</span>`;
+    return `<button type="button" class="card click kc" data-info="kiln|${k}"><div class="row"><h3 style="display:flex;gap:8px;align-items:center"><i class="sw" style="background:var(${PAL[i]});width:12px;height:12px"></i>${kname(k)}</h3>${pill}</div>`+
+     `<div class="nums"><div><div class="lbl">Fe(M) · ${esc(ds_(s.d))}</div><div class="mid n">${f2(s.fe)}<small>%</small></div><div class="muted">metallic iron, % of sponge · 30-day average ${nf(s.avg,f2)}%</div></div><div><div class="lbl">Non-magnetic</div><div class="mid n">${nf(s.nm,f2)}<small>%</small></div><div class="muted">waste share, % · average of ${s.n} tests that day</div></div></div>`+
+     spark(s.spark,css(PAL[i]))+`<div class="muted">${s.ev?`Last breakdown or shutdown message: ${esc(ds_(s.ev.d))}`:'No breakdown messages on record'}</div></button>`}).join('')+`</div>`+
+  `<div class="grid g3">`+
+   `<button type="button" class="card click" data-info="kpistock" style="padding:14px 16px;display:grid;gap:6px"><span class="lbl">Sponge in shed</span><span class="mid n">${nf(sL?.c,f0)}<small>t</small></span><span class="muted">closing on ${esc(ds_(sL?.d))}</span>${spark(st.slice(-30).map(r=>r.c),css('--c1'))}</button>`+
+   `<button type="button" class="card click" data-info="s7" style="padding:14px 16px;display:grid;gap:6px"><span class="lbl">Sponge dispatched, last 7 days</span><span class="mid n">${f0(sp7)}<small>t</small></span><span class="muted">${s7.filter(r=>r.p==='Sponge iron').length} sales lines · all products together ${f0(d3.sum(s7,r=>r.q||0))} t</span></button>`+
+   `<button type="button" class="card click" data-info="kpiperm" style="padding:14px 16px;display:grid;gap:6px"><span class="lbl">Open permits</span><span class="mid n">${op.length}<small>permits</small></span><span class="muted">${op[0]?`Fullest: ${esc(op[0].key)}, ${f0(op[0].pct)}% used`:'none open'}</span></button>`+
+  `</div>`};
+INFO.prod=d=>{const r=D.x_prod.find(x=>x.d===d);if(!r)return;openInfo({title:'Sponge iron made on '+dl(d),value:f1(r.t)+' t',meaning:'Tonnes from both kilns in the production day starting 10:00 on this date, by grade. Fines are small pieces sold for less. Low-mag is reject.',how:'Read from the bunker unloading message in the DRI Production group. Total = A + B + fines.',cols:[{h:'Grade',f:'g'},{h:'Tonnes',f:'v',n:1,fmt:f2}],rows:[{g:'A-grade',v:r.a},{g:'B-grade',v:r.b},{g:'Fines',v:r.f},{g:'Total',v:r.t},{g:'Low-mag reject',v:r.lm}],src:[r.doc]})};
+INFO.kiln=k=>{const s=kilnState(k);if(!s)return;openInfo({title:`${kname(k)} lab tests, ${dl(s.d)}`,value:`Fe(M) ${f2(s.fe)}% · non-magnetic ${nf(s.nm,f2)}%`,meaning:'Fe(M) is the share of the sponge that is metallic iron, the main quality number. Non-magnetic is the part of the kiln discharge that is not sponge.',how:`Average of the ${s.n} tests at the cooler discharge on the latest day with at least 6 tests. Usual level = average of the 30 days before: ${nf(s.avg,f2)}%.`,cols:qcols(),rows:s.rows,src:s.rows.map(r=>r.doc)})};
+INFO.bd=()=>{const rows=D.x_ev.filter(r=>['Breakdown','Shutdown'].includes(r.ty)&&r.d>=addD(G.latest,-6));openInfo({title:'Breakdown and shutdown messages',value:rows.length+' in the last 7 days',meaning:'Messages in the groups that report a breakdown or a shutdown.',how:'Picked out of the WhatsApp text by keyword, then tagged with the kiln where the message names one.',cols:colsOf('ev'),rows,src:rows.map(r=>r.doc)})};
+INFO.p1=()=>{const r=D.core.review.filter(x=>x.p==='P1');const ex=r.flatMap(x=>x.ex.map(e=>({...e,tb:x.tb})));openInfo({title:'Values to check',value:d3.sum(r,x=>x.n)+' open',meaning:'Values the reader could not settle with enough confidence. They are left out of totals or marked until a person checks the original.',how:'Raised by the sanity checks.',cols:[{h:'Table',f:'tb'},{h:'Field',f:'f'},{h:'Value',f:'v'},{h:'Issue',f:'issue'}],rows:ex,src:ex.map(x=>x.doc).filter(Boolean)})};
+INFO.kpistock=()=>{const st=D.x_stock;const last=d3.max(st,r=>r.d);const rows=st.filter(r=>r.d===last);openInfo({title:'Sponge shed stock, '+dl(last),value:nf(rows.find(r=>r.p==='TOTAL (sponge)')?.c,f1)+' t',meaning:'Opening stock, what came in from the kiln bunkers, what was dispatched, and what was left.',how:'Read from the photo of the daily stock sheet in DRI Production. Closing should equal opening + in − out.',cols:colsOf('stock'),rows,src:rows.map(r=>r.doc)})};
+INFO.s7=()=>{const rows=D.x_sales.filter(r=>r.d>addD(G.latest,-7));openInfo({title:'Dispatched in the last 7 days',value:f0(d3.sum(rows.filter(r=>r.p==='Sponge iron'),r=>r.q||0))+' t sponge',meaning:'Every truckload that left the plant, by product and buyer.',how:'Read line by line from the daily sales report photos in Office.',cols:colsOf('sales'),rows:rows.slice().reverse(),src:rows.map(r=>r.doc)})};
+INFO.kpiperm=()=>{const o=openPermits();openInfo({title:'Open permits',value:o.length+' open',meaning:'Government transit permits still being lifted: seen in a register in the last 45 days, less than 98% used and not past their validity date.',how:'Matched across the monthly permit registers, daily vehicle status sheets and Form-I PDFs on the permit number.',cols:[{h:'Permit',f:'key'},{h:'Material',f:'m'},{h:'Mine',f:'mine'},{h:'Used %',f:'pct',n:1,fmt:f0},{h:'Balance t',f:'bal',n:1,fmt:f1},{h:'Valid till',f:'valid',fmt:dl}],rows:o,src:o.flatMap(r=>r.src.slice(0,1))})};
+
+/* ---------- Production ---------- */
+VIEW.production=()=>{const P=D.x_prod,[pa,pb]=prevRange(),tot=sumIn(P,'t',G.from,G.to),nd=P.filter(r=>inRange(r.d)&&r.t!=null).length,A=sumIn(P,'a',G.from,G.to),cv=covered(P,pa);
+  const pt=cv?sumIn(P,'t',pa,pb):null;const DP=D.x_dpr,dcv=covered(DP,pa),plant=scopeTag(DSET.prod);
+  const y=meanIn(DP,'y',G.from,G.to,r=>kOK('dpr',r.k)),c=meanIn(DP,'coal',G.from,G.to,r=>kOK('dpr',r.k)),nrep=DP.filter(r=>inRange(r.d)&&kOK('dpr',r.k)&&r.y!=null).length;
+  const ks=G.kiln==='all'?['K-01','K-02']:[G.kiln];
+  const kc=ks.map(k=>{const rr=DP.filter(r=>inRange(r.d)&&r.k===k&&r.sp!=null);const sp=d3.sum(rr,r=>r.sp),dd=d3.sum(rr,r=>r.days||1),two=rr.filter(r=>r.days>1).length;
+    return stat({l:`Sponge made by ${kname(k)}`,v:f0(sp),u:' t',sc:`<span class="pill n0">${esc(kname(k))}</span>`,d:rr.length?`total from ${rr.length} daily reports covering ${dd} of ${days(G.from,G.to)} days${two?`; ${two} of them cover 2 days`:''}. The other days have no kiln-wise report.`:'No kiln-wise daily report in this period.',info:'kpisp|'+k})});
+  return `<div class="grid g3" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))">`+[
+   stat({l:'Sponge made',v:f0(tot),u:' t',sc:plant,cur:tot,prev:pt,d:`total in period, both kilns, from ${nd} daily bunker messages · ${f1(nd?tot/nd:0)} t per day on average`,info:'kpiprod'}),
+   stat({l:'A-grade share',v:nf(tot?A/tot*100:null),u:'%',sc:plant,cur:tot?A/tot:null,prev:cv&&pt?sumIn(P,'a',pa,pb)/pt:(cv?undefined:null),d:'A-grade tonnes as % of all sponge tonnes',info:'kpiprod'}),
+   ...kc,
+   stat({l:'Yield',v:nf(y),u:'%',sc:scopeTag(DSET.dpr),cur:y,prev:dcv?meanIn(DP,'y',pa,pb,r=>kOK('dpr',r.k)):null,d:`t of sponge per 100 t of ore · average of ${nrep} kiln reports`,info:'kpidpr'}),
+   stat({l:'Coal per tonne of sponge',v:nf(c,f2),u:' t/t',sc:scopeTag(DSET.dpr),cur:c,prev:dcv?meanIn(DP,'coal',pa,pb,r=>kOK('dpr',r.k)):null,hg:false,d:`t of coal per t of sponge · lower is cheaper`,info:'kpidpr'})].join('')+`</div>`+
+  explorer({ds:'prod',title:'Sponge iron made, both kilns',desc:'Tonnes per production day for the whole plant, from the bunker unloading message. This source is not split by kiln; for one kiln see Kiln performance below (Show: Sponge made).',metric:'t',split:'_m',type:'bar',x:'day'})+
+  `<div class="grid g2">`+explorer({ds:'dpr',title:'Kiln performance',desc:'From the Excel daily production reports, one per kiln. Reports exist for some days only; a few cover 2 days, marked in the tooltip.',metric:'y',split:'k',x:'day',xs:['day','week','month','cday']})+
+  explorer({ds:'feed',title:'Material fed into the kilns',desc:'Tonnes through the weigh feeders, from the totalizer reports.',metric:'q',split:'m',x:'week',type:'bar'})+`</div>`};
+INFO.kpiprod=()=>{const rows=D.x_prod.filter(r=>inRange(r.d));openInfo({title:'Sponge made, both kilns, '+dl(G.from)+' to '+dl(G.to),value:f0(d3.sum(rows,r=>r.t||0))+' t',meaning:'Tonnes from both kilns together per production day (10:00 to 10:00). This message does not split the tonnes by kiln, so the kiln picker does not change it.',how:'Read from the bunker unloading message posted each day in DRI Production. Total = A-grade + B-grade + fines.',cols:colsOf('prod'),rows:rows.slice().reverse(),src:rows.map(r=>r.doc)})};
+INFO.kpisp=k=>{const rows=D.x_dpr.filter(r=>inRange(r.d)&&r.k===k&&r.sp!=null);openInfo({title:`Sponge made by ${kname(k)}`,value:f0(d3.sum(rows,r=>r.sp))+' t',meaning:`Tonnes of sponge from ${kname(k)} alone, as written in its Excel daily production report.`,how:'Sum of the reports below. Some reports cover 2 days (for example "11,12/11/2026"); their tonnes are for both days. Days with no report are not counted, so this can be lower than the plant total.',cols:colsOf('dpr'),rows:rows.slice().reverse(),src:rows.map(r=>r.doc)})};
+INFO.kpidpr=()=>{const rows=D.x_dpr.filter(r=>inRange(r.d)&&kOK('dpr',r.k));openInfo({title:'Daily production reports',value:rows.length+' kiln reports',meaning:'Yield is tonnes of sponge per 100 t of ore. Coal and ore per tonne show how much raw material each tonne of sponge took.',how:'Averages of the Excel DPR files in DRI Production.',cols:colsOf('dpr'),rows:rows.slice().reverse(),src:rows.map(r=>r.doc)})};
+
+/* ---------- Kilns ---------- */
+VIEW.kilns=()=>{const q=D.x_q,[pa,pb]=prevRange();const ks=G.kiln==='all'?['K-01','K-02']:[G.kiln];
+  return `<div class="grid g2">`+ks.map(k=>{const i=k==='K-01'?0:1,fe=meanIn(q,'fe',G.from,G.to,r=>r.k===k),pfe=meanIn(q,'fe',pa,pb,r=>r.k===k),nm=meanIn(q,'nm',G.from,G.to,r=>r.k===k),pnm=meanIn(q,'nm',pa,pb,r=>r.k===k);
+    const camps=[...new Set(q.filter(r=>r.k===k&&inRange(r.d)&&r.camp).map(r=>r.camp.replace(/^K-0\d /,'')))].sort((a,b)=>parseInt(a.replace(/\D/g,''))-parseInt(b.replace(/\D/g,'')));const lastC=q.filter(r=>r.k===k&&r.cday!=null&&r.camp).sort((a,b)=>a.d<b.d?-1:1).pop();
+    return `<section class="card"><div class="hd"><h2><i class="sw" style="background:var(${PAL[i]});width:12px;height:12px"></i>${kname(k)}</h2>${lastC?`<span class="pill n0">Latest: ${esc(lastC.camp.replace(/^K-0\d /,''))}, day ${lastC.cday}, on ${esc(ds_(lastC.d))}</span>`:''}</div><div class="bd"><div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">`+
+     `<button type="button" class="click" data-info="kfe|${k}" style="background:none;border:0;padding:0;text-align:left;display:grid;gap:4px"><span class="lbl">Fe(M), metallic iron</span><span class="mid n">${nf(fe,f2)}<small>%</small></span><span class="muted">% of sponge weight · average of ${f0(q.filter(r=>r.k===k&&inRange(r.d)).length)} tests</span>${covered(q,pa)?delta(fe,pfe):''}</button>`+
+     `<button type="button" class="click" data-info="kfe|${k}" style="background:none;border:0;padding:0;text-align:left;display:grid;gap:4px"><span class="lbl">Non-magnetic share</span><span class="mid n">${nf(nm,f2)}<small>%</small></span><span class="muted">% of discharge weight · lower is better</span>${covered(q,pa)?delta(nm,pnm,false):''}</button></div>`+
+     `<div class="muted">${camps.length?'Campaigns in this period: '+esc(camps.join(', ')):'No campaign number on the sheets in this period'}</div></div></section>`}).join('')+`</div>`+
+  explorer({ds:'q',title:'Quality at the cooler discharge',desc:'Lab tests about every 2 hours. Change what is shown with the settings button: Fe(M), magnetic or non-magnetic share, sulphur, fused material; over days or campaign days; per kiln or per campaign.',metric:'fe',split:'k',x:'day',smooth:true,xs:['day','week','month','cday']})+
+  `<div class="grid g2">`+explorer({ds:'q',title:'By campaign day',desc:'Each campaign is a run of a kiln between relinings. Lines show how quality moves as a campaign gets older.',metric:'nm',split:'camp',x:'cday',xs:['day','week','month','cday']})+
+  `<section class="card"><div class="hd"><h2>What happened${info('Process messages from the groups: grade changes, breakdowns, bin and blending moves. Newest first.')}</h2><div class="tabs2" id="evf"></div></div><div class="bd"><div class="tl" id="evlist"></div></div></section></div>`+
+  explorer({ds:'ev',title:'Events over time',desc:'How often each kind of event was reported.',metric:'_n',split:'ty',x:'week',type:'bar'})};
+AFTER.kilns=()=>{let ty='Breakdown';const types=['Breakdown','Shutdown','Grade change','All'];const draw=()=>{const rows=D.x_ev.filter(r=>inRange(r.d)&&kOK('ev',r.k)&&(ty==='All'||r.ty===ty)).sort((a,b)=>a.d<b.d?1:-1).slice(0,40);
+  $('#evf').innerHTML=types.map(t=>`<button type="button" aria-pressed="${t===ty}" data-t="${t}">${t}</button>`).join('');
+  $('#evlist').innerHTML=rows.map(r=>`<button type="button" data-info="doc|${esc(r.doc)}"><span class="dt">${esc(ds_(r.d))}</span><span class="pill n0">${esc(kname(r.k))}</span><span class="tx">${esc(r.det||r.ty)}</span></button>`).join('')||'<p class="muted">No such events in this period.</p>'};
+  $('#evf').onclick=e=>{const b=e.target.closest('[data-t]');if(b){ty=b.dataset.t;draw()}};draw()};
+INFO.kfe=k=>{const rows=D.x_q.filter(r=>inRange(r.d)&&r.k===k);openInfo({title:`${kname(k)}, ${dl(G.from)} to ${dl(G.to)}`,value:`Fe(M) ${nf(d3.mean(rows,r=>r.fe),f2)}% · ${f0(rows.length)} tests`,meaning:'Average of every 2-hourly lab test at the cooler discharge in the period.',how:'Posted by the lab in Lab(Sponge), as text and as sheet photos. Where they disagree, the sheet value is used.',cols:qcols(),rows:rows.slice().reverse(),src:rows.slice(-12).map(r=>r.doc)})};
+
+/* ---------- Quality lab ---------- */
+VIEW.quality=()=>{const q=D.x_q,PH=D.x_ph,[pa,pb]=prevRange();const f=r=>kOK('q',r.k),fp=r=>kOK('ph',r.k),cv=covered(q,pa),cp=covered(PH,pa);
+  const n=q.filter(r=>inRange(r.d)&&f(r)).length,np=PH.filter(r=>inRange(r.d)&&fp(r)&&r.fe!=null).length;
+  const fe=meanIn(q,'fe',G.from,G.to,f),nm=meanIn(q,'nm',G.from,G.to,f),s=meanIn(q,'s',G.from,G.to,f),ph=meanIn(PH,'fe',G.from,G.to,fp);const sc=scopeTag(DSET.q);
+  const phsc=G.kiln==='all'?'<span class="pill n0">Both kilns</span>':`<span class="pill n0">${esc(kname(G.kiln))} only</span>`;
+  return `<div class="grid g3" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">`+[
+   stat({l:'Fe(M) at the kiln exit',v:nf(fe,f2),u:'%',sc,cur:fe,prev:cv?meanIn(q,'fe',pa,pb,f):null,d:`metallic iron, % of sponge weight · average of ${f0(n)} cooler discharge tests`,info:'qall'}),
+   stat({l:'Non-magnetic share',v:nf(nm,f2),u:'%',sc,cur:nm,prev:cv?meanIn(q,'nm',pa,pb,f):null,hg:false,d:'% of kiln discharge weight that is not sponge · lower is better',info:'qall'}),
+   stat({l:'Sulphur',v:nf(s,f3),u:'%',sc,cur:s,prev:cv?meanIn(q,'s',pa,pb,f):null,hg:false,d:'% of sponge weight · lower is better',info:'qall'}),
+   stat({l:'Fe(M) of finished product',v:nf(ph,f2),u:'%',sc:phsc,cur:ph,prev:cp?meanIn(PH,'fe',pa,pb,fp):null,d:`average of ${f0(np)} product house tests`+(G.kiln!=='all'?' marked for this kiln; most tests are for both kilns together and are left out':''),info:'qph'})].join('')+`</div>`+
+  explorer({ds:'q',title:'Cooler discharge tests',desc:'Tests about every 2 hours as sponge leaves each kiln. Try Show: Sulphur, or Split by: Campaign.',metric:'s',split:'k',x:'week',xs:['day','week','month','cday']})+
+  explorer({ds:'ph',title:'Product house tests',desc:'Hourly tests on the finished product. Most are for both kilns mixed together ("Both kilns"); picking one kiln shows only the tests marked for it.',metric:'fe',split:'k',x:'day',smooth:true,xs:['day','week','month','cday']})};
+INFO.qall=()=>{const rows=D.x_q.filter(r=>inRange(r.d)&&kOK('q',r.k));openInfo({title:'Cooler discharge tests',value:f0(rows.length)+' tests',meaning:'Lab tests about every 2 hours at each kiln.',how:'Averages of every test in the period.',cols:qcols(),rows:rows.slice().reverse(),src:rows.slice(-12).map(r=>r.doc)})};
+INFO.qph=()=>{const rows=D.x_ph.filter(r=>inRange(r.d)&&kOK('ph',r.k));openInfo({title:'Product house tests',value:f0(rows.length)+' tests',meaning:'Hourly tests on the finished product.',how:'Averages of every test in the period.',cols:colsOf('ph'),rows:rows.slice().reverse(),src:rows.slice(-12).map(r=>r.doc)})};
+
+/* ---------- Raw material ---------- */
+let LAND=[];
+VIEW.material=()=>{const T=D.x_trk,[pa,pb]=prevRange();const n=T.filter(r=>inRange(r.d)).length,pn=T.filter(r=>r.d>=pa&&r.d<=pb).length,last=d3.max(T,r=>r.d);
+  const fe=meanIn(T,'fe',G.from,G.to,r=>r.m==='Iron ore'),ash=meanIn(T,'ash',G.from,G.to,r=>r.m==='Coal');
+  return `<section class="card"><div class="hd"><h2>Permits being lifted${info('Every truck of ore, coal or dolomite runs against a government transit permit. Shown: permits seen in a register in the last 45 days, less than 98% used and not expired. Not affected by the period picker.')}</h2><div class="tabs2" id="pm-seg"></div></div><div class="bd"><div class="grid g3" id="permits" style="gap:10px"></div></div></section>`+
+  (last<G.from?`<div class="fresh old">${I.warn.replace('<svg','<svg width="16" height="16"')}<span>The truck-wise lab sheets stop on ${esc(dl(last))}. Pick "All data" or a period before then to see trucks and quality.</span></div>`:'')+
+  (n?`<div class="grid g3" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))">`:'<div hidden>')+[stat({l:'Trucks received',v:f0(n),u:' trucks',cur:n,prev:covered(T,pa)?pn:null,d:'trucks of ore, coal and dolomite the lab sampled on arrival',info:'kpitrk'}),stat({l:'Iron in the ore, Fe(T)',v:nf(fe,f2),u:'%',d:'% of ore weight · average per iron ore truck · higher is better',info:'kpitrk'}),stat({l:'Ash in the coal',v:nf(ash,f2),u:'%',d:'% of coal weight · average per coal truck · lower is better',info:'kpitrk'})].join('')+`</div>`+
+  explorer({ds:'trk',title:'Trucks and their quality',desc:'Every truck the lab sampled on arrival. Count trucks or average a test, split by material, source or size.',metric:'_n',split:'m',x:'month',type:'bar'})+
+  `<section class="card"><div class="hd"><h2>Landed price by source${info('Rupees per tonne at the plant gate: basic price plus freight and charges. The latest sheet per source within the period.')}</h2></div><div class="bd"><div class="scroll"><table class="t" id="t-landed"></table></div></div></section>`};
+AFTER.material=()=>{let mat='All';const draw=()=>{const o=openPermits().filter(r=>mat==='All'||r.m===mat);
+  $('#pm-seg').innerHTML=['All','Iron ore','Coal','Dolomite'].map(m=>`<button type="button" data-m="${m}" aria-pressed="${m===mat}">${m}</button>`).join('');
+  $('#permits').innerHTML=o.map(r=>`<button class="pcard" type="button" data-info="permit|${esc(r.key)}"><div class="row"><b style="font-weight:500">${esc(r.m||'')}</b><span class="pill ${r.pct>80?'warn':'n0'}">${f0(r.pct)}% used</span></div><div class="tr"><div class="fl" style="width:${Math.min(100,r.pct)}%;background:var(${r.pct>80?'--c2':'--c1'})"></div></div><div class="row muted"><span>${esc(r.mine||'')}</span><span class="n">${nf(r.bal,f0)} t left</span></div><div class="muted">${esc(r.key)}${r.valid?' · valid till '+esc(ds_(r.valid)):''}</div></button>`).join('')||'<p class="muted">No open permits for this material.</p>'};
+  $('#pm-seg').onclick=e=>{const b=e.target.closest('button');if(b){mat=b.dataset.m;draw()}};draw();
+  const L=D.core.landed.filter(r=>inRange(r.d));LAND=[...d3.rollup(L,v=>v.sort((a,b)=>a.d<b.d?-1:1).pop(),r=>r.m+'|'+r.src_label+'|'+(r.size||'')).values()].sort((a,b)=>a.m===b.m?a.landed-b.landed:a.m<b.m?-1:1);
+  const mx=d3.max(LAND,r=>r.landed)||1;
+  $('#t-landed').innerHTML='<thead><tr><th>Material</th><th>Source</th><th>Size</th><th>Up to</th><th class="r">Landed Rs/t</th><th style="width:30%"></th></tr></thead><tbody>'+(LAND.map((r,i)=>`<tr data-info="landed|${i}" tabindex="0"><td>${esc(r.m)}</td><td>${esc(r.src_label)}</td><td>${esc(r.size||'—')}</td><td>${esc(ds_(r.d))}</td><td class="r n">${nf(r.landed,f0)}</td><td><div style="height:8px;border-radius:4px;background:var(--c1);width:${r.landed/mx*100}%"></div></td></tr>`).join('')||`<tr><td colspan="6" class="muted">No landed-price sheet in this period. The latest is from ${esc(dl(d3.max(D.core.landed,r=>r.d)))}.</td></tr>`)+'</tbody>'};
+INFO.kpitrk=()=>{const rows=D.x_trk.filter(r=>inRange(r.d));openInfo({title:'Trucks received',value:f0(rows.length)+' trucks',meaning:'Each record is one truck the lab sampled on arrival.',how:'Counted from the truck-wise lab sheets in LAB(RM).',cols:colsOf('trk'),rows:rows.slice().reverse(),src:rows.map(r=>r.doc)})};
+INFO.permit=key=>{const r=D.core.permits.find(x=>x.key===key);if(!r)return;openInfo({title:'Permit '+key,value:r.pct!=null?f0(r.pct)+'% used':'—',meaning:`A government transit permit to bring ${r.q?f0(r.q)+' t of ':''}${r.m||'material'} from ${r.mine||'the mine'} to the plant.`,how:'Matched across the monthly permit registers, daily vehicle status sheets and Form-I PDFs on the permit number. Used = lifted ÷ permit quantity.',warn:r.chk||r.conflicts,
+  cols:[{h:'Field',f:'k'},{h:'Value',f:'v'}],rows:[['Material',r.m],['Mine',r.mine],['Trader',r.trader],['Mine memo (L) number',r.l],['Transit permit (I) number',r.i],['Permit t',r.q],['Lifted t',r.lifted],['Balance t',r.bal],['Permit date',dl(r.date)],['Valid till',dl(r.valid)],['Last reported',dl(r.last)],['Transporter',r.transporter]].map(([k,v])=>({k,v})),src:r.src})};
+INFO.landed=i=>{const r=LAND[+i];if(!r)return;openInfo({title:`${r.m} from ${r.src_label}`,value:'Rs '+f0(r.landed)+' per t',meaning:'What a tonne costs once it reaches the plant.',how:`From the landed-price sheet for ${r.period||'the period shown'}, posted in Office.`,warn:r.note,cols:[{h:'Part',f:'k'},{h:'Rs per t',f:'v',n:1,fmt:f0}],rows:[{k:'Basic price',v:r.basic},{k:'Freight',v:r.freight},{k:'Landed',v:r.landed}],src:r.src})};
+
+/* ---------- Dispatch and stock ---------- */
+let BUY=[];
+VIEW.dispatch=()=>{const S=D.x_sales,[pa,pb]=prevRange();const w=S.filter(r=>inRange(r.d)),pw=S.filter(r=>r.d>=pa&&r.d<=pb);
+  const sp=d3.sum(w.filter(r=>r.p==='Sponge iron'),r=>r.q||0),psp=d3.sum(pw.filter(r=>r.p==='Sponge iron'),r=>r.q||0),all=d3.sum(w,r=>r.q||0),pall=d3.sum(pw,r=>r.q||0);
+  return `<div class="grid g3" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))">`+[stat({l:'Sponge iron dispatched',v:f0(sp),u:' t',cur:sp,prev:covered(S,pa)?psp:null,d:'tonnes of sponge iron that left the plant in the period',info:'kpisales'}),stat({l:'All products dispatched',v:f0(all),u:' t',cur:all,prev:covered(S,pa)?pall:null,d:'tonnes, incl. dolochar, ESP dust, fines and low-mag',info:'kpisales'}),stat({l:'Sales report lines',v:f0(w.length),u:' lines',cur:w.length,prev:covered(S,pa)?pw.length:null,d:'one line is usually one truckload',info:'kpisales'}),stat({l:'Buyers',v:f0(new Set(w.map(r=>r.buyer)).size),u:' buyers',d:'different buyer names on the sales reports',info:'kpisales'})].join('')+`</div>`+
+  explorer({ds:'sales',title:'What went out',desc:'Tonnes, trips or report lines from the daily sales reports. Split by product, buyer or destination; use Only show to pick one product or buyer.',metric:'q',split:'p',x:'week',type:'bar'})+
+  `<div class="grid g2"><section class="card"><div class="hd"><h2>Top buyers in this period${info('Tonnes per buyer across all products, from the daily sales reports. Click a buyer for every load.')}</h2></div><div class="bd"><div class="bars" id="buyers"></div></div></section>`+
+  explorer({ds:'stock',title:'Sponge shed stock',desc:'Closing stock per product from the daily stock sheet.',metric:'c',split:'p',x:'day',filters:{p:['Sponge A-grade','Sponge B-grade','Sponge fines']}})+`</div>`};
+AFTER.dispatch=()=>{const w=D.x_sales.filter(r=>inRange(r.d)&&r.buyer);BUY=[...d3.rollup(w,v=>({buyer:v[0].buyer,q:d3.sum(v,r=>r.q||0),n:v.length,p:[...new Set(v.map(r=>r.p))].join(', ')}),r=>r.buyer).values()].sort((a,b)=>b.q-a.q).slice(0,12);
+  const mx=BUY[0]?.q||1;$('#buyers').innerHTML=BUY.map((b,i)=>`<button class="bar" type="button" data-info="buyer|${i}"><span class="nm">${esc(b.buyer)}<span>${esc(b.p)}</span></span><span class="tr"><span class="fl" style="width:${b.q/mx*100}%;background:var(--c1)"></span></span><span class="vv n">${f0(b.q)} t<span>${b.n} loads</span></span></button>`).join('')||'<p class="muted">No sales lines in this period.</p>'};
+INFO.buyer=i=>{const b=BUY[+i];const rows=D.x_sales.filter(r=>r.buyer===b.buyer&&inRange(r.d));openInfo({title:b.buyer,value:f1(b.q)+' t',meaning:'Everything dispatched to this buyer in the period.',how:'Sum of the lines below, read from the daily sales report photos.',cols:colsOf('sales'),rows:rows.slice().reverse(),src:rows.map(r=>r.doc)})};
+INFO.kpisales=()=>{const rows=D.x_sales.filter(r=>inRange(r.d));openInfo({title:'Dispatched, '+dl(G.from)+' to '+dl(G.to),value:f0(d3.sum(rows.filter(r=>r.p==='Sponge iron'),r=>r.q||0))+' t sponge',meaning:'Every truckload that left the plant.',how:'Read line by line from the daily sales report photos in Office.',cols:colsOf('sales'),rows:rows.slice().reverse(),src:rows.map(r=>r.doc)})};
+
+/* ---------- Data health ---------- */
+VIEW.health=()=>{const C=D.core;const open=d3.sum(C.review,r=>r.n),p1=d3.sum(C.review.filter(r=>r.p==='P1'),r=>r.n);
+  const fr=Object.entries(DSET).map(([k,v])=>({l:v.label,first:d3.min(D[v.file],r=>r.d),last:d3.max(D[v.file],r=>r.d),n:D[v.file].length}));
+  return `<div class="grid g3" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))">`+[stat({l:'Documents read',v:f0(d3.sum(C.coverage,r=>r.n)),u:' documents',d:'messages, photos, PDFs and Excel files from the six groups',info:'none'}),stat({l:'Values to check',v:f0(open),u:' values',d:p1+' of them could change a reported number',info:'p1'})].join('')+`</div>`+
+  `<section class="card"><div class="hd"><h2>How fresh each source is</h2></div><div class="bd"><div class="scroll"><table class="t"><thead><tr><th>Source</th><th>From</th><th>To</th><th class="r">Records</th><th>Status</th></tr></thead><tbody>${fr.map(r=>{const lag=days(r.last,G.latest)-1;return `<tr><td>${esc(r.l)}</td><td>${esc(dl(r.first))}</td><td>${esc(dl(r.last))}</td><td class="r n">${f0(r.n)}</td><td>${lag<=3?'<span class="pill ok">Current</span>':`<span class="pill warn">${f0(lag)} days behind</span>`}</td></tr>`}).join('')}</tbody></table></div></div></section>`+
+  `<div class="grid g2"><section class="card"><div class="hd"><h2>Values waiting for a person${info('P1 changes a reported number, P2 a supporting record, P3 a detail. Click a row for examples.')}</h2></div><div class="bd"><div class="scroll"><table class="t"><thead><tr><th>Priority</th><th>Table</th><th class="r">Open</th></tr></thead><tbody>${C.review.map((r,i)=>`<tr data-info="review|${i}" tabindex="0"><td><span class="pill ${r.p==='P1'?'bad':r.p==='P2'?'warn':'n0'}">${esc(r.p)}</span></td><td>${esc(r.tb)}</td><td class="r n">${f0(r.n)}</td></tr>`).join('')}</tbody></table></div></div></section>`+
+  `<section class="card"><div class="hd"><h2>Source documents read</h2></div><div class="bd"><div class="scroll"><table class="t"><thead><tr><th>Kind</th><th>Status</th><th class="r">Documents</th></tr></thead><tbody>${C.coverage.map(r=>`<tr><td>${esc(r.kind)}</td><td>${esc(r.st)}</td><td class="r n">${f0(r.n)}</td></tr>`).join('')}</tbody></table></div></div></section></div>`};
+INFO.review=i=>{const r=D.core.review[+i];openInfo({title:`${r.n} items in ${r.tb}`,value:r.p,meaning:'Values the reader could not settle with enough confidence.',how:'Raised by the sanity checks: impossible ranges, dates that do not match the posting date, totals that do not add up, or two sources that disagree.',cols:[{h:'Field',f:'f'},{h:'Value',f:'v'},{h:'Issue',f:'issue'},{h:'Suggested',f:'sug'}],rows:r.ex,src:r.ex.map(x=>x.doc).filter(Boolean)})};
+INFO.doc=id=>{loadDocs().then(()=>{const d=DOCS[id];openInfo({title:d?(d.type||'Source document'):id,value:d?d.chat+' · '+d.at:'',src:[id]})})};
+
+/* ---------- shared bits for lists and profiles ---------- */
+const avg=(a,f)=>{const v=a.map(f).filter(x=>x!=null&&!isNaN(x));return v.length?d3.mean(v):null};
+const card=(title,body,help,right)=>`<section class="card"><div class="hd"><h2>${esc(title)}${help?info(help):''}</h2>${right||''}</div><div class="bd">${body}</div></section>`;
+const statRow=a=>`<div class="grid g3" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))">${a.join('')}</div>`;
+const tbl=(head,rows,cls='')=>`<div class="scroll"><table class="t ${cls}"><thead><tr>${head.map(([h,num,key])=>`<th class="${num?'r':''}"${key===false?'':' data-s'}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')||`<tr><td colspan="${head.length}" class="muted">Nothing in this period.</td></tr>`}</tbody></table></div>`;
+const num=(v,f=f1)=>`<td class="r n" data-v="${v==null||isNaN(v)?'':v}">${nf(v,f)}</td>`;
+const supRows=(name,role)=>D.x_trk.filter(r=>role==='trader'?r.tr===name:r.mine===name);
+const supMatch=(name,role)=>role==='trader'?(r=>r.tr===name):(r=>r.mine===name);
+const permitsOf=(name,role)=>D.core.permits.filter(p=>role==='trader'?p.trader===name:p.mine===name);
+const spellBlock=sp=>sp&&sp.length?`<details class="st"><summary>Written in the groups as ${sp.length} spelling${sp.length>1?'s':''}</summary><div class="chips2" style="margin-top:8px">${sp.map(x=>`<span>${esc(x)}</span>`).join('')}</div></details>`:'';
+const headP=(kind,name,sub,pills)=>`<div class="phead"><div><div class="lbl">${esc(kind)}</div><h2>${esc(name)}</h2>${sub?`<div class="muted" style="margin-top:4px">${sub}</div>`:''}</div><div class="chips2">${pills||''}</div></div>`;
+const docRow=(cells,doc)=>`<tr${doc?` data-info="doc|${esc(doc)}" tabindex="0"`:''}>${cells}</tr>`;
+
+/* ---------- Buy: suppliers list ---------- */
+VIEW.suppliers=()=>{entIndex();const E=D.entities.suppliers;
+  const rows=E.map(s=>{const tr=supRows(s.name,s.role);const ore=tr.filter(r=>r.m==='Iron ore'),coal=tr.filter(r=>r.m==='Coal');
+    const pr=D.x_price.filter(r=>(s.role==='trader'?r.tr===s.name:r.mine===s.name)).sort((a,b)=>a.d<b.d?-1:1).pop();const op=openPermits().filter(p=>s.role==='trader'?p.trader===s.name:p.mine===s.name).length;
+    return{s,n:tr.length,last:d3.max(tr,r=>r.d),fe:avg(ore,r=>r.fe),ash:avg(coal,r=>r.ash),op,pr}}).sort((a,b)=>b.n-a.n||b.op-a.op);
+  return card('Suppliers',`<div class="tabs2" id="supf">${['All','Iron ore','Coal','Dolomite','Traders'].map((x,i)=>`<button type="button" data-f="${x}" aria-pressed="${!i}">${x}</button>`).join('')}</div>`+
+   tbl([['Supplier'],['Kind'],['Materials'],['Trucks on record',1],['Last truck'],['Iron ore Fe(T) %',1],['Coal ash %',1],['Open permits',1],['Latest landed (Rs/t)',1]],
+   rows.map(o=>`<tr data-mats="${esc(o.s.mats.join('|'))}" data-role="${esc(o.s.role)}"><td>${lkS(o.s.name)}</td><td>${o.s.role==='trader'?'Trader':'Mine or source'}</td><td>${esc(o.s.mats.join(', ')||'—')}</td>${num(o.n,f0)}<td data-v="${o.last||''}">${o.last?esc(dl(o.last)):'—'}</td>${num(o.fe,f2)}${num(o.ash,f2)}${num(o.op,f0)}${num(o.pr?.landed,f0)}</tr>`),'sortable'),
+   `Every mine and trader in the data, after merging spellings. This list covers the whole record, not just the picked period: the truck-wise lab sheets run from ${dl(d3.min(D.x_trk,r=>r.d))} to ${dl(d3.max(D.x_trk,r=>r.d))}. Fe(T) and ash are averages over all trucks the lab tested. Tap a name for its page; tap a column heading to sort.`)};
+AFTER.suppliers=()=>{$('#supf').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#supf').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const f=b.dataset.f;
+  document.querySelectorAll('tr[data-mats]').forEach(tr=>tr.hidden=!(f==='All'||(f==='Traders'?tr.dataset.role==='trader':tr.dataset.mats.split('|').includes(f))))}};
+
+/* ---------- Buy: fed by source, prices ---------- */
+VIEW.feedsrc=()=>card('How the daily reports split feed by source','<p class="muted" style="margin:0">The Excel daily production reports list, for each kiln, how many tonnes of each source were fed that day. They exist for 83 days.</p>')+
+  explorer({ds:'cons',title:'Tonnes fed, by source',desc:'From the Excel daily production reports. Use Only show to pick one material.',metric:'q',split:'mine',x:'month',type:'bar',filters:{m:['Iron ore']}})+
+  explorer({ds:'cons',title:'Tonnes fed, by kiln',desc:'The same tonnes split by kiln.',metric:'q',split:'k',x:'month',type:'bar'});
+VIEW.prices=()=>explorer({ds:'price',title:'Landed price by source',desc:'Rupees per tonne at the plant gate, from the landed-price sheets in Office.',metric:'landed',split:'mine',x:'month',filters:{m:['Iron ore']}})+
+  `<section class="card"><div class="hd"><h2>Latest price per source${info('The newest landed-price line for each material, source and size within the period.')}</h2></div><div class="bd"><div class="scroll"><table class="t" id="t-landed"></table></div></div></section>`;
+AFTER.prices=()=>{const L=D.x_price.filter(r=>inRange(r.d));LAND=[...d3.rollup(L,v=>v.sort((a,b)=>a.d<b.d?-1:1).pop(),r=>r.m+'|'+r.mine+'|'+(r.tr||'')+'|'+(r.size||'')).values()].sort((a,b)=>a.m===b.m?a.landed-b.landed:a.m<b.m?-1:1);
+  const mx=d3.max(LAND,r=>r.landed)||1;
+  $('#t-landed').innerHTML='<thead><tr><th>Material</th><th>Mine</th><th>Trader</th><th>Size</th><th>Up to</th><th class="r">Landed (Rs/t)</th><th style="width:22%"></th></tr></thead><tbody>'+(LAND.map((r,i)=>docRow(`<td>${lkM(r.m)}</td><td>${lkS(r.mine)}</td><td>${r.tr?lkS(r.tr):'Direct'}</td><td>${esc(r.size||'—')}</td><td>${esc(ds_(r.d))}</td><td class="r n">${nf(r.landed,f0)}</td><td><div style="height:8px;border-radius:4px;background:var(--c1);width:${r.landed/mx*100}%"></div></td>`,r.doc)).join('')||`<tr><td colspan="7" class="muted">No landed-price sheet in this period. The newest is from ${esc(dl(d3.max(D.x_price,r=>r.d)))}.</td></tr>`)+'</tbody>'};
+
+/* ---------- Sell: buyers, quality sent ---------- */
+VIEW.buyers=()=>{entIndex();const S=D.x_sales.filter(r=>inRange(r.d)&&r.buyer!=='Not stated');const Q=D.x_dq.filter(r=>inRange(r.d));
+  const rows=[...d3.rollup(S,v=>({q:d3.sum(v,r=>r.q||0),n:v.length,sp:d3.sum(v.filter(r=>r.p==='Sponge iron'),r=>r.q||0),p:[...d3.rollup(v,w=>d3.sum(w,r=>r.q||0),r=>r.p)].sort((a,b)=>b[1]-a[1])[0][0]}),r=>r.buyer)].map(([b,o])=>({b,...o,fe:avg(Q.filter(r=>r.buyer===b),r=>r.fe)})).sort((a,b)=>b.q-a.q);
+  return card('Buyers',tbl([['Buyer'],['Main product'],['Tonnes in period',1],['Sponge iron (t)',1],['Sales lines',1],['Fe(M) of sponge sent (%)',1]],rows.map(o=>`<tr><td>${lkB(o.b)}</td><td>${lkM(o.p)}</td>${num(o.q,f0)}${num(o.sp,f0)}${num(o.n,f0)}${num(o.fe,f2)}</tr>`),'sortable'),
+   'Everyone who bought from the plant in the period, after merging spellings. Fe(M) comes from the despatch quality sheets where a truckload could be matched to a sale.')};
+VIEW.sentq=()=>explorer({ds:'dq',title:'Quality of sponge sent out',desc:'Each truckload tested before it left, from the despatch quality sheets in DRI Production.',metric:'fe',split:'p',x:'week'})+
+  explorer({ds:'dq',title:'By buyer',desc:'The same tests, per buyer. Use Only show to pick buyers.',metric:'fe',split:'buyer',x:'month',type:'bar'});
+
+/* ---------- Team: people, name cleaning ---------- */
+VIEW.people=()=>{const P=D.entities.people.slice().sort((a,b)=>b.msgs-a.msgs);
+  return card('People who post in the groups',`<p class="muted" style="margin:0">Roles come from how each person is saved in the WhatsApp groups and need confirming. This shows posting activity only; it is not a measure of anyone's work.</p>`+
+   tbl([['Person'],['Role'],['Messages',1],['Groups'],['First post'],['Last post']],P.map(p=>`<tr><td><a class="lk" href="#person-${esc(p.id)}">${esc(p.name)}</a></td><td>${esc(p.role)}</td>${num(p.msgs,f0)}<td>${esc(p.chats.join(', '))}</td><td data-v="${esc(p.first)}">${esc(dl(p.first))}</td><td data-v="${esc(p.last)}">${esc(dl(p.last))}</td></tr>`),'sortable'))};
+VIEW.names=()=>{const L=D.entities.log;const by=d3.rollup(L,v=>d3.sum(v,r=>r.rows),r=>r.kind,r=>r.conf);
+  const s=k=>`${f0((by.get(k)?.get('high')||0)+(by.get(k)?.get('medium')||0))} rows`;
+  return statRow([stat({l:'Supplier names fixed',v:f0(d3.sum(L.filter(r=>r.kind==='supplier'),r=>r.rows)),u:' truck rows',d:'spellings matched to a mine or trader, or carried down from the row above on the same sheet',info:'none'}),
+    stat({l:'Buyer names merged',v:f0(L.filter(r=>r.kind==='buyer').length),u:' spellings',d:`folded into ${f0(D.entities.buyers.length)} buyers`,info:'none'}),
+    stat({l:'Campaign numbers fixed',v:f0(d3.sum(L.filter(r=>r.kind==='campaign'),r=>r.rows)),u:' lab tests',d:'misread or missing campaign numbers set from the days around them',info:'none'})])+
+  card('Every name change',`<div class="tabs2" id="nmf">${['All','supplier','buyer','campaign'].map((x,i)=>`<button type="button" data-f="${x}" aria-pressed="${!i}">${x==='All'?'All':x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>`+
+   tbl([['Kind'],['Written as'],['Now'],['Confidence'],['How'],['Rows',1]],L.slice().sort((a,b)=>b.rows-a.rows).map(r=>`<tr data-k="${r.kind}"><td>${esc(r.kind)}</td><td>${esc(r.written)}</td><td>${esc(r.canonical)}</td><td><span class="pill ${r.conf==='high'?'ok':'warn'}">${esc(r.conf)}</span></td><td>${esc(r.how)}</td>${num(r.rows,f0)}</tr>`),'sortable'),
+   'High: a distinctive word matched, such as "Kulda" or "Garjanbahal". Medium: a likely misreading of the photo, or a blank cell that took the name written above it on the same sheet. Spellings that could not be placed are left as written.')};
+AFTER.names=()=>{$('#nmf').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#nmf').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelectorAll('tr[data-k]').forEach(tr=>tr.hidden=!(b.dataset.f==='All'||tr.dataset.k===b.dataset.f))}};
+
+/* ---------- profile pages ---------- */
+const PROFILE={};
+PROFILE.supplier=id=>{entIndex();const s=D.entities.suppliers.find(x=>x.id===id);if(!s)return '';const m=supMatch(s.name,s.role);const all=D.x_trk.filter(m),tr=all.filter(r=>inRange(r.d));
+  const ore=tr.filter(r=>r.m==='Iron ore'),coal=tr.filter(r=>r.m==='Coal');const per=permitsOf(s.name,s.role),op=openPermits().filter(p=>per.includes(p));
+  const pr=D.x_price.filter(r=>s.role==='trader'?r.tr===s.name:r.mine===s.name).sort((a,b)=>a.d<b.d?-1:1),lp=pr[pr.length-1];
+  const fed=D.x_cons.filter(r=>r.mine===s.name&&inRange(r.d));const partner=d3.rollups(all,v=>v.length,r=>s.role==='trader'?r.mine:r.tr).filter(([k])=>k&&k!=='Not stated').sort((a,b)=>b[1]-a[1]);
+  const mainMat=s.mats.includes('Coal')?'Coal':s.mats.includes('Iron ore')?'Iron ore':s.mats[0];
+  return headP(s.role==='trader'?'Supplier · trader':'Supplier · mine or source',s.name,`${esc(s.mats.join(', '))} · ${f0(all.length)} trucks on record, ${dl(d3.min(all,r=>r.d))} to ${dl(d3.max(all,r=>r.d))}`.replace('Invalid',''),
+    `<span class="pill ${tr.length?'ok':'n0'}">${tr.length?'Last truck '+dl(d3.max(tr,r=>r.d)):'No trucks on record'}</span>`)+
+  statRow([stat({l:'Trucks received',v:f0(tr.length),u:' trucks',d:'sampled by the lab, whole record',info:'none'}),
+   ore.length?stat({l:'Iron ore Fe(T)',v:nf(avg(ore,r=>r.fe),f2),u:'%',d:`average of ${ore.filter(r=>r.fe!=null).length} trucks · higher is better`,info:'none'}):'',
+   coal.length?stat({l:'Coal ash',v:nf(avg(coal,r=>r.ash),f2),u:'%',d:`average of ${coal.filter(r=>r.ash!=null).length} trucks · lower is better`,info:'none'}):'',
+   stat({l:'Permits',v:f0(per.length),u:' permits',d:`${op.length} still being lifted`,info:'none'}),
+   stat({l:'Latest landed price',v:lp?f0(lp.landed):'—',u:lp?' Rs/t':'',d:lp?`${lp.m}${lp.size?' '+lp.size:''}, sheet up to ${dl(lp.d)}`:'no landed-price sheet',info:'none'}),
+   fed.length?stat({l:'Fed into the kilns',v:f0(d3.sum(fed,r=>r.q)),u:' t',d:`in ${new Set(fed.map(r=>r.d)).size} daily reports`,info:'none'}):''].filter(Boolean))+
+  `<div class="grid g2">`+explorer({ds:'trk',title:'Quality per truck',desc:'Each truck the lab sampled from this supplier.',metric:mainMat==='Coal'?'ash':mainMat==='Iron ore'?'fe':'_n',split:s.role==='trader'?'mine':'m',x:'week',fix:m,xs:['day','week','month']})+
+  (pr.length?explorer({ds:'price',title:'Landed price',desc:'From the landed-price sheets.',metric:'landed',split:'size',x:'month',fix:r=>s.role==='trader'?r.tr===s.name:r.mine===s.name}):explorer({ds:'trk',title:'Trucks received',desc:'Trucks per week by material.',metric:'_n',split:'m',x:'week',type:'bar',fix:m}))+`</div>`+
+  card('Linked',`<div class="lbl">Materials</div><div class="chips2">${s.mats.map(x=>`<a href="#material-${slugify(x)}">${esc(x)}</a>`).join('')}</div>`+
+   (partner.length?`<div class="lbl">${s.role==='trader'?'Mines it brings from':'Traders it comes through'}</div><div class="chips2">${partner.slice(0,12).map(([k,n])=>`<a href="#supplier-${slugify(k)}">${esc(k)} <b>${n}</b></a>`).join('')}</div>`:'')+
+   (per.length?`<div class="lbl">Permits</div><div class="chips2">${per.slice(0,20).map(p=>`<a href="#permit-${esc(p.key.toLowerCase())}">${esc(p.key)} <b>${p.pct!=null?f0(p.pct)+'%':''}</b></a>`).join('')}</div>`:'')+
+   (fed.length?`<div class="lbl">Fed into</div><div class="chips2">${d3.rollups(fed,v=>d3.sum(v,r=>r.q),r=>r.k).map(([k,q])=>`<a href="#kiln-${k.toLowerCase()}">${esc(kname(k))} <b>${f0(q)} t</b></a>`).join('')}</div>`:'')+spellBlock(s.spell))+
+  card('Latest trucks',tbl([['Date'],['Material'],['Truck'],[s.role==='trader'?'Mine':'Trader'],['Fe(T) %',1],['Ash %',1],['Moisture %',1],['Name']],all.slice(-40).reverse().map(r=>docRow(`<td>${esc(ds_(r.d))}</td><td>${esc(r.m)}</td><td>${lkT(r.truck)}</td><td>${s.role==='trader'?lkS(r.mine):lkS(r.tr)}</td>${num(r.fe,f2)}${num(r.ash,f2)}${num(r.mo,f2)}<td class="muted">${esc(r.how==='carried down from the row above'?'from row above':'')}</td>`,r.doc))),'The newest 40 on record. Tap a row for its sheet.')};
+PROFILE.buyer=id=>{entIndex();const b=D.entities.buyers.find(x=>x.id===id);if(!b)return '';const m=r=>r.buyer===b.name;const all=D.x_sales.filter(m),w=all.filter(r=>inRange(r.d)),q=D.x_dq.filter(r=>m(r)&&inRange(r.d));
+  const prods=d3.rollups(w,v=>d3.sum(v,r=>r.q||0),r=>r.p).sort((a,b)=>b[1]-a[1]),dest=d3.rollups(all,v=>v.length,r=>r.dest).sort((a,b)=>b[1]-a[1]),veh=d3.rollups(all.filter(r=>r.veh),v=>v.length,r=>r.veh).sort((a,b)=>b[1]-a[1]);
+  return headP('Buyer',b.name,`${f0(all.length)} sales lines on record, ${dl(d3.min(all,r=>r.d))} to ${dl(d3.max(all,r=>r.d))}`,`<span class="pill ${w.length?'ok':'n0'}">${w.length?'Has bought from the plant':'No purchase on record'}</span>`)+
+  statRow([stat({l:'Tonnes taken',v:f0(d3.sum(w,r=>r.q||0)),u:' t',d:'all products, whole record',info:'none'}),stat({l:'Sales lines',v:f0(w.length),u:' lines',d:'one line is usually one truckload',info:'none'}),
+   stat({l:'Products',v:f0(prods.length),u:' products',d:prods.map(x=>x[0]).join(', ')||'none on record',info:'none'}),q.length?stat({l:'Fe(M) of sponge sent',v:nf(avg(q,r=>r.fe),f2),u:'%',d:`average of ${q.length} tested truckloads`,info:'none'}):''].filter(Boolean))+
+  `<div class="grid g2">`+explorer({ds:'sales',title:'Tonnes taken',desc:'From the daily sales reports.',metric:'q',split:'p',x:'month',type:'bar',fix:m})+
+  (q.length?explorer({ds:'dq',title:'Quality of what was sent',desc:'Truckloads tested before they left, matched to this buyer.',metric:'fe',split:'p',x:'month',fix:m}):card('Quality of what was sent','<p class="muted" style="margin:0">No despatch quality test is matched to this buyer. The despatch quality sheets cover sponge iron only.</p>'))+`</div>`+
+  card('Linked',`<div class="lbl">Products</div><div class="chips2">${prods.map(([p,qq])=>`<a href="#material-${slugify(p)}">${esc(p)} <b>${f0(qq)} t</b></a>`).join('')||'<span>None on record</span>'}</div><div class="lbl">Destinations</div><div class="chips2">${dest.slice(0,10).map(([d_,n_])=>`<span>${esc(d_)} <b>${n_}</b></span>`).join('')}</div>`+
+   (veh.length?`<div class="lbl">Trucks used most</div><div class="chips2">${veh.slice(0,12).map(([v,n_])=>`<a href="#truck-${esc(v.toLowerCase())}">${esc(v)} <b>${n_}</b></a>`).join('')}</div>`:'')+spellBlock(b.spell))+
+  card('Latest dispatches',tbl([['Date'],['Product'],['Destination'],['Truck'],['Tonnes',1]],all.slice(-40).reverse().map(r=>docRow(`<td>${esc(ds_(r.d))}</td><td>${esc(r.p)}</td><td>${esc(r.dest)}</td><td>${lkT(r.veh)}</td>${num(r.q,f2)}`,r.doc))),'The newest 40 on record. Tap a row for its sales report.')};
+PROFILE.person=id=>{const p=D.entities.people.find(x=>x.id===id);if(!p)return '';D.x_pm=p.weeks.map(r=>({d:r.w,c:r.c,n:r.n}));
+  DSET.pm={file:'x_pm',label:'WhatsApp messages',scope:'none',per:'week',cols:[['d','Week of',dl],['c','Group'],['n','Messages',f0]],dims:{c:['Group']},metrics:{n:['Messages posted','messages','sum',0,'Messages this person posted, per week, by group.']}};
+  return headP('Person',p.name,`${esc(p.role)}${p.written&&p.written!==p.name?` · saved in the groups as "${esc(p.written)}"`:''}`,'')+
+  `<p class="muted" style="margin:0">Posting activity only. It is not a measure of this person's work.</p>`+
+  statRow([stat({l:'Messages posted',v:f0(p.msgs),u:' messages',d:'all groups, whole export',info:'none'}),stat({l:'Groups',v:f0(p.chats.length),u:' groups',d:p.chats.join(', '),info:'none'}),stat({l:'First post',v:ds_(p.first),d:dl(p.first),info:'none'}),stat({l:'Last post',v:ds_(p.last),d:dl(p.last),info:'none'})])+
+  explorer({ds:'pm',title:'Messages per week',desc:'By group.',metric:'n',split:'c',x:'week',type:'bar',nokiln:true})+
+  card('What they post',tbl([['Kind of report or file'],['Count',1]],p.types.map(t=>`<tr><td>${esc(t.t||'Other')}</td>${num(t.n,f0)}</tr>`)),'From the document register: the reports and photos this person posted, by type.')};
+PROFILE.kiln=id=>{const k=id.toUpperCase();if(!['K-01','K-02'].includes(k))return '';const q=D.x_q.filter(r=>r.k===k&&inRange(r.d)),dp=D.x_dpr.filter(r=>r.k===k&&inRange(r.d)),ev=D.x_ev.filter(r=>(r.k===k||r.k==='Both')&&inRange(r.d));
+  const lastC=D.x_q.filter(r=>r.k===k&&r.camp&&r.cday!=null).sort((a,b)=>a.d<b.d?-1:1).pop();const fx=r=>r.k===k;
+  return headP('Kiln',kname(k),lastC?`Latest: ${esc(lastC.camp.replace(/^K-0\d /,''))}, day ${lastC.cday}, on ${esc(dl(lastC.d))}`:'',(k==='K-02'?`<a class="lk" href="#make-signals">PLC signals for this kiln</a>`:''))+
+  statRow([stat({l:'Fe(M), metallic iron',v:nf(avg(q,r=>r.fe),f2),u:'%',d:`% of sponge weight · average of ${q.length} tests`,info:'none'}),stat({l:'Non-magnetic share',v:nf(avg(q,r=>r.nm),f2),u:'%',d:'% of discharge weight · lower is better',info:'none'}),
+   stat({l:'Yield',v:nf(avg(dp,r=>r.y)),u:'%',d:`t of sponge per 100 t of ore · ${dp.length} daily reports`,info:'none'}),stat({l:'Sponge made',v:f0(d3.sum(dp,r=>r.sp||0)),u:' t',d:`from ${dp.length} kiln-wise daily reports only`,info:'none'})])+
+  explorer({ds:'q',title:'Quality by campaign day',desc:'Each line is one campaign of this kiln.',metric:'fe',split:'camp',x:'cday',fix:fx,nokiln:true,scope:`<span class="pill n0">${esc(kname(k))} only</span>`,xs:['day','week','month','cday']})+
+  `<div class="grid g2">`+explorer({ds:'cons',title:'What was fed, by source',desc:'From the Excel daily production reports.',metric:'q',split:'mine',x:'month',type:'bar',fix:fx,nokiln:true,scope:`<span class="pill n0">${esc(kname(k))} only</span>`,filters:{m:['Iron ore']}})+
+  explorer({ds:'dpr',title:'Performance',desc:'From the Excel daily production reports.',metric:'coal',split:'',x:'week',fix:fx,nokiln:true,scope:`<span class="pill n0">${esc(kname(k))} only</span>`,xs:['day','week','month','cday']})+`</div>`+
+  card('What happened',`<div class="tl">${ev.sort((a,b)=>a.d<b.d?1:-1).filter(r=>r.ty!=='Day-average check').slice(0,30).map(r=>`<button type="button" data-info="doc|${esc(r.doc)}"><span class="dt">${esc(ds_(r.d))}</span><span class="pill n0">${esc(r.ty)}</span><span class="tx">${esc(r.det||r.ty)}</span></button>`).join('')||'<p class="muted">No events on record.</p>'}</div>`,'Process messages from the groups for this kiln or both kilns, newest first.')};
+PROFILE.material=id=>{const M=['Iron ore','Coal','Dolomite'].find(x=>slugify(x)===id);
+  if(M){const all=D.x_trk.filter(r=>r.m===M),tr=all.filter(r=>inRange(r.d));const per=D.core.permits.filter(p=>p.m===M),op=openPermits().filter(p=>p.m===M);const pr=D.x_price.filter(r=>r.m===M&&inRange(r.d));
+    const qk=M==='Coal'?'ash':'fe';const by=d3.rollups(all,v=>({n:v.length,q:avg(v,r=>r[qk]),last:d3.max(v,r=>r.d)}),r=>r.mine).filter(([k])=>k!=='Not stated').sort((a,b)=>b[1].n-a[1].n);
+    return headP('Material · coming in',M,`${f0(all.length)} trucks on record, ${dl(d3.min(all,r=>r.d))} to ${dl(d3.max(all,r=>r.d))}`,'')+
+    statRow([stat({l:'Trucks received',v:f0(tr.length),u:' trucks',d:'on record',info:'none'}),M!=='Dolomite'?stat({l:M==='Coal'?'Ash':'Fe(T)',v:nf(avg(tr,r=>r[qk]),f2),u:'%',d:M==='Coal'?'% of coal weight · lower is better':'% of ore weight · higher is better',info:'none'}):'',
+     stat({l:'Open permits',v:f0(op.length),u:' permits',d:`${per.length} on record`,info:'none'}),stat({l:'Average landed price',v:nf(avg(pr,r=>r.landed),f0),u:pr.length?' Rs/t':'',d:pr.length?`${pr.length} sheet lines on record`:'no sheet on record',info:'none'})].filter(Boolean))+
+    `<div class="grid g2">`+explorer({ds:'trk',title:'Trucks by mine',desc:'Trucks the lab sampled, per month.',metric:'_n',split:'mine',x:'month',type:'bar',fix:r=>r.m===M})+
+    (M!=='Dolomite'?explorer({ds:'trk',title:M==='Coal'?'Ash by mine':'Fe(T) by mine',desc:'Average per truck.',metric:qk,split:'mine',x:'month',fix:r=>r.m===M}):'')+`</div>`+
+    card('Sources',tbl([['Mine or source'],['Trucks on record',1],[M==='Coal'?'Ash %':'Fe(T) %',1],['Last truck']],by.map(([k,o])=>`<tr><td>${lkS(k)}</td>${num(o.n,f0)}${num(o.q,f2)}<td data-v="${o.last}">${esc(dl(o.last))}</td></tr>`),'sortable'),'Every mine this material came from, whole record.')}
+  const P=['Sponge iron','Dolochar','ESP dust','Iron ore fines','Low-mag','Accretion','Back flow','Scrap'].find(x=>slugify(x)===id);if(!P)return '';
+  const all=D.x_sales.filter(r=>r.p===P),w=all.filter(r=>inRange(r.d));const by=d3.rollups(w,v=>({q:d3.sum(v,r=>r.q||0),n:v.length}),r=>r.buyer).sort((a,b)=>b[1].q-a[1].q);
+  return headP('Material · going out',P,`${f0(all.length)} sales lines on record`,'')+statRow([stat({l:'Tonnes sold',v:f0(d3.sum(w,r=>r.q||0)),u:' t',d:'on record',info:'none'}),stat({l:'Buyers',v:f0(by.length),u:' buyers',d:'on record',info:'none'}),stat({l:'Sales lines',v:f0(w.length),u:' lines',d:'one line is usually one truckload',info:'none'})])+
+  explorer({ds:'sales',title:'Tonnes sold by buyer',desc:'From the daily sales reports.',metric:'q',split:'buyer',x:'month',type:'bar',fix:r=>r.p===P})+
+  card('Buyers',tbl([['Buyer'],['Tonnes',1],['Lines',1]],by.map(([k,o])=>`<tr><td>${lkB(k)}</td>${num(o.q,f0)}${num(o.n,f0)}</tr>`),'sortable'),'Whole record.')};
+PROFILE.permit=id=>{const p=D.core.permits.find(x=>x.key.toLowerCase()===id);if(!p)return '';
+  return headP('Permit',p.key,`${esc(p.m||'')} from ${lkS(p.mine)}${p.trader?' through '+lkS(p.trader):''}`,`<span class="pill ${p.pct>80?'warn':'n0'}">${p.pct!=null?f0(p.pct)+'% used':'use not known'}</span>`)+
+  statRow([stat({l:'Permit quantity',v:nf(p.q,f0),u:' t',d:'allowed to be brought in',info:'permit|'+p.key}),stat({l:'Lifted',v:nf(p.lifted,f1),u:' t',d:'brought in so far',info:'permit|'+p.key}),stat({l:'Balance',v:nf(p.bal,f1),u:' t',d:'still to bring',info:'permit|'+p.key}),stat({l:'Valid till',v:p.valid?ds_(p.valid):'—',d:p.valid?dl(p.valid):'not stated',info:'permit|'+p.key})])+
+  card('Details',tbl([['Field',0,false],['Value',0,false]],[['Material',lkM(p.m)],['Mine',lkS(p.mine)],['Trader',p.trader?lkS(p.trader):'—'],['Mine memo (L) number',esc(p.l||'—')],['Transit permit (I) number',esc(p.i||'—')],['Permit date',esc(dl(p.date))],['Last reported',esc(dl(p.last))],['Transporter',esc(p.transporter||'—')]].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`))+
+   [p.mchk,p.chk,p.conflicts].filter(Boolean).map(x=>`<p><span class="pill warn">Check</span> ${esc(x)}</p>`).join('')+`<button class="btn p" type="button" data-info="permit|${esc(p.key)}">Open the registers and sheets behind it</button>`,'Matched across the monthly permit registers, daily vehicle status sheets and Form-I PDFs.')};
+PROFILE.truck=id=>{const P=id.toUpperCase();const inb=D.x_trk.filter(r=>r.truck===P),out=D.x_sales.filter(r=>r.veh===P),dq=D.x_dq.filter(r=>r.veh===P);if(!inb.length&&!out.length&&!dq.length)return '';
+  return headP('Truck',P,'Vehicle number as read from the sheets, with spaces and dashes removed','')+
+  statRow([stat({l:'Trips bringing material',v:f0(inb.length),u:' trips',d:[...new Set(inb.map(r=>r.m))].join(', ')||'none',info:'none'}),stat({l:'Trips taking product out',v:f0(out.length),u:' trips',d:[...new Set(out.map(r=>r.p))].join(', ')||'none',info:'none'}),stat({l:'First seen',v:ds_(d3.min([...inb,...out],r=>r.d)),info:'none'}),stat({l:'Last seen',v:ds_(d3.max([...inb,...out],r=>r.d)),info:'none'})])+
+  (inb.length?card('Bringing material in',tbl([['Date'],['Material'],['Mine'],['Trader'],['Fe(T) %',1],['Ash %',1]],inb.slice().reverse().map(r=>docRow(`<td>${esc(ds_(r.d))}</td><td>${lkM(r.m)}</td><td>${lkS(r.mine)}</td><td>${lkS(r.tr)}</td>${num(r.fe,f2)}${num(r.ash,f2)}`,r.doc)))):'')+
+  (out.length?card('Taking product out',tbl([['Date'],['Product'],['Buyer'],['Destination'],['Tonnes',1]],out.slice().reverse().map(r=>docRow(`<td>${esc(ds_(r.d))}</td><td>${lkM(r.p)}</td><td>${lkB(r.buyer)}</td><td>${esc(r.dest)}</td>${num(r.q,f2)}`,r.doc)))):'')};
+
+/* ---------- Make: Kiln 2 signals (PLC) ---------- */
+let PLC={grp:'Gas and discharge temperature',tags:null,day:''};
+VIEW.signals=()=>{const M=D.plc_meta,R=M.rule;const F=d3.rollups(M.feed,v=>({plc:d3.sum(v,r=>r.plc),tot:d3.sum(v,r=>r.tot),n:v.length}),r=>r.wf).sort((a,b)=>a[0]-b[0]);
+  const groups=[...new Set(M.tags.map(t=>t.group))];const days_=d3.timeDays(new Date(M.range[0].slice(0,10)+'T00:00'),new Date(M.range[1].slice(0,10)+'T00:00')).map(d3.timeFormat('%Y-%m-%d'));
+  const dev=o=>o.tot>0?(o.plc-o.tot)/o.tot*100:null;
+  return `<div class="fresh old">${I.warn.replace('<svg','<svg width="16" height="16"')}<span>PLC data covers 18 days only, 4 to 21 July 2026, and only one kiln. Read what follows as a first look, not as settled findings.</span></div>`+
+  card('Which kiln this is',`<p style="margin:0">The PLC files do not name the kiln. The daily feeder totals in the PLC match the <b>Kiln 2</b> feeder totalizer photos posted in Office: on 5 July, weigh feeder 2 read ${f1(165.7)} t in the PLC against ${f1(162.8)} t on the totalizer, and weigh feeder 5 ${f1(50.2)} t against ${f1(49.9)} t. Kiln 1's totalizer does not match. So this page treats the data as Kiln 2. The plant should confirm it, and whether Kiln 1 has a PLC that can be exported too.</p>`)+
+  statRow([stat({l:'Readings working',v:f0(M.tags.length),u:` of ${M.ntags}`,d:'the rest read 0, a fixed value, or stay at a limit',info:'none'}),stat({l:'Lab tests in the same days',v:f0(M.tests.length),u:' tests',d:'Kiln 2 cooler-discharge Fe(M), every 2 hours',info:'none'}),
+   stat({l:'Low Fe(M) tests flagged ahead',v:`${R.caught} of ${R.low}`,d:`tests under 75% that the warning rule flagged; ${R.false} flags were false alarms`,info:'none'}),stat({l:'Largest feeder mismatch',v:'+'+f0(30.5),u:'%',d:'weigh feeder 4 reads more in the PLC than on the totalizer',info:'none'})])+
+  `<section class="card" id="plccard"><div class="hd"><h2>Kiln 2 readings against lab Fe(M)${info('Top: PLC readings, averaged every 10 minutes. Bottom: each Kiln 2 lab test (dot) and each process message from the groups (tick). Hover to read values at one time; tap a dot or tick to open its source.')}</h2></div><div class="bd">
+   <div class="tabs2" id="plcg">${groups.map(g=>`<button type="button" data-g="${esc(g)}" aria-pressed="${g===PLC.grp}">${esc(g)}</button>`).join('')}</div>
+   <div class="chips2" id="plct" style="margin:8px 0"></div>
+   <label class="muted" style="font-size:13px">Show <select id="plcd"><option value="">All 18 days</option>${days_.map(d=>`<option value="${d}"${d===PLC.day?' selected':''}>${esc(dl(d))}</option>`).join('')}</select></label>
+   <div id="plcchart" style="position:relative;margin-top:8px"></div><p class="muted" style="font-size:12px;margin:6px 0 0">Units marked "inferred" are read from the tag name and value range; the plant has not confirmed them. Gaps are times the reading showed a fault value below zero.</p></div></section>`+
+  `<div class="grid g2">`+card('What moves Fe(M) in Kiln 2',`<div id="plccorr"></div><p class="muted" style="font-size:12px">Each bar is how closely a reading, taken some hours before the test, rises and falls with Fe(M): 0 is no link, 1 a perfect one. The slow drift over a campaign is removed first, because almost every reading drifts with campaign age and would otherwise look linked. Around 0.4 is a moderate link, not proof of cause, from ${f0(M.tests.length)} tests.</p>`,'Spearman rank correlation of each reading against the next Kiln 2 lab Fe(M), after taking each series away from its own 24-hour average, at the lag (0 to 12 hours) where the link is strongest.')+
+   card('Early-warning rule tested on these 18 days',`<p style="margin-top:0"><b>Rule:</b> if the hood inlet temperature over the last 2 hours is ${R.thr} °C or more below its 24-hour average, expect a low Fe(M) test about an hour later.</p>`+
+    tbl([['',0,false],['Count',1,false]],[['Lab tests checked',R.tests],['Tests the rule flagged',R.flags],['Low tests (Fe(M) under 75%)',R.low],['Low tests flagged ahead',R.caught],['Flags with no low test (false alarms)',R.false]].map(([a,b])=>`<tr><td>${a}</td>${num(b,f0)}</tr>`))+
+    `<p>Average Fe(M) was <b>${f2(R.fe_flag)}%</b> when flagged and <b>${f2(R.fe_other)}%</b> otherwise. The rule was found and checked on the same 18 days, so it needs testing on new months before anyone relies on it.</p>`)+`</div>`+
+  card('Weigh feeders: PLC against the totalizer photos',tbl([['Feeder'],['PLC total (t)',1],['Totalizer total (t)',1],['Days compared',1],['Difference',1]],F.map(([wf,o])=>{const v=dev(o);return `<tr data-info="plcfeed|${wf}" tabindex="0"><td>Weigh feeder ${wf}</td>${num(o.plc,f1)}${num(o.tot,f1)}${num(o.n,f0)}<td class="r" data-v="${v??''}">${v==null?'<span class="pill warn">Totalizer reads 0</span>':`<span class="pill ${Math.abs(v)>5?'warn':'ok'}">${v>0?'+':''}${f1(v)}%</span>`}</td></tr>`})),
+   'Each day\'s PLC feed rate added up (t/h × hours) against the Kiln 2 totalizer readings in the daily photos posted in Office. Within about 2% means the two agree; a large gap means one of them needs calibrating. Tap a row for the daily figures and photos.')+
+  card('Sensor health',`<p style="margin-top:0">${M.ntags-M.tags.length} of the ${M.ntags} PLC readings carry no information:</p><div class="chips2">${M.dead.map(x=>`<span title="${esc(x.why)}">${esc(x.tag)} <b>${esc(x.why)}</b></span>`).join('')}</div>`+
+   `<p>Readings that sometimes show a fault value below zero: ${M.tags.filter(t=>t.faults).map(t=>`${esc(t.name)} (${f0(t.faults)} minutes)`).join(', ')}. The PLC file for 3 July could not be read because it was damaged when copied; a fresh copy is needed.</p>`,'A reading that is always 0, always the same, or stuck at its limit is a sensor or wiring fault, or a tag that is set up but not used.');};
+AFTER.signals=()=>{const M=D.plc_meta;
+  const mx=d3.max(M.corr,c=>Math.abs(c.rho));$('#plccorr').innerHTML=M.corr.map(c=>`<div style="display:grid;grid-template-columns:minmax(120px,38%) 1fr 48px;gap:8px;align-items:center;margin:6px 0;font-size:13px"><span>${esc(c.name)}<span class="muted"> · ${c.tag.includes('RPM')?'speed':c.tag.includes('AMP')?'current':'temp.'}, ${c.lag} h before</span></span><div style="height:10px;background:var(--line);border-radius:5px;position:relative"><div style="position:absolute;top:0;bottom:0;${c.rho<0?'right:50%':'left:50%'};width:${Math.abs(c.rho)/mx*50}%;background:${c.rho<0?'var(--c2)':'var(--c1)'};border-radius:5px"></div><div style="position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--ink3)"></div></div><span class="n r">${c.rho>0?'+':''}${f2(c.rho)}</span></div>`).join('')+`<p class="muted" style="font-size:12px;margin:4px 0 0"><span style="color:var(--c1)">■</span> higher reading, higher Fe(M) · <span style="color:var(--c2)">■</span> higher reading, lower Fe(M)</p>`;
+  $('#plcg').onclick=e=>{const b=e.target.closest('button');if(!b)return;PLC.grp=b.dataset.g;PLC.tags=null;$('#plcg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));tagChips();drawPLC()};
+  $('#plcd').onchange=e=>{PLC.day=e.target.value;drawPLC()};tagChips();drawPLC()};
+function tagChips(){const T=D.plc_meta.tags.filter(t=>t.group===PLC.grp);if(!PLC.tags)PLC.tags=T.slice(0,Math.min(4,T.length)).map(t=>t.tag);
+  $('#plct').innerHTML=T.map((t,i)=>`<button type="button" class="chipb${PLC.tags.includes(t.tag)?'':' off'}" data-t="${t.tag}" aria-pressed="${PLC.tags.includes(t.tag)}"><i class="sw" style="background:var(${PAL[i%8]})"></i>${esc(t.name)}</button>`).join('');
+  $('#plct').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.t;PLC.tags=PLC.tags.includes(k)?PLC.tags.filter(x=>x!==k):[...PLC.tags,k];if(!PLC.tags.length)PLC.tags=[k];tagChips();drawPLC()}}
+const pT=d3.timeParse('%Y-%m-%d %H:%M');
+window.drawPLC=function(){const box=$('#plcchart');if(!box)return;const M=D.plc_meta,T=M.tags.filter(t=>t.group===PLC.grp),sel=T.filter(t=>PLC.tags.includes(t.tag));
+  let t0=pT(M.range[0].slice(0,16)),t1=pT(M.range[1].slice(0,16));if(PLC.day){t0=pT(PLC.day+' 00:00');t1=d3.timeDay.offset(t0,1)}
+  const rows=D.plc_10m.filter(r=>{const t=r._t||(r._t=pT(r.t));return t>=t0&&t<t1});const tests=M.tests.map(r=>({...r,_t:pT(r.ts)})).filter(r=>r._t>=t0&&r._t<t1),ev=M.ev.map(r=>({...r,_t:pT(r.ts)})).filter(r=>r._t>=t0&&r._t<t1);
+  const W=box.clientWidth||700,m={l:52,r:14,t:10},h1=230,h2=110,gap=48,H=h1+gap+h2+28;const x=d3.scaleTime([t0,t1],[m.l,W-m.r]);
+  const vals=sel.flatMap(t=>rows.map(r=>r[t.tag])).filter(v=>v!=null);const y=d3.scaleLinear(d3.extent(vals.length?vals:[0,1]),[m.t+h1,m.t]).nice();
+  const yf=d3.scaleLinear([Math.min(66,d3.min(tests,r=>r.fe)??66),Math.max(86,d3.max(tests,r=>r.fe)??86)],[m.t+h1+gap+h2,m.t+h1+gap+14]).nice();
+  const unit=(sel[0]||T[0]).unit.replace(/ \(.*\)/,'');const col=t=>`var(${PAL[T.indexOf(t)%8]})`;
+  const fmt=PLC.day?d3.timeFormat('%H:%M'):d3.timeFormat('%-d %b');
+  let s=`<svg width="${W}" height="${H}" role="img" aria-label="Kiln 2 PLC readings and lab Fe(M)"><g class="grid">${y.ticks(5).map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${d3.format(',~g')(v)}</text>`).join('')}
+   ${yf.ticks(4).map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${yf(v)}" y2="${yf(v)}"/><text x="${m.l-6}" y="${yf(v)+4}" text-anchor="end">${v}</text>`).join('')}
+   ${x.ticks(PLC.day?8:Math.min(9,Math.floor(W/90))).map(v=>`<text x="${x(v)}" y="${H-6}" text-anchor="middle">${fmt(v)}</text>`).join('')}</g>
+   <text class="axl" x="${m.l}" y="${m.t+h1+14}" font-size="11" fill="var(--ink3)">${esc(unit)}</text><text class="axl" x="${m.l}" y="${m.t+h1+gap-8}" font-size="11" fill="var(--ink3)">Lab Fe(M), % · ticks are process messages</text>
+   <line x1="${m.l}" x2="${W-m.r}" y1="${yf(75)}" y2="${yf(75)}" stroke="var(--bad)" stroke-dasharray="3 3"/>`;
+  sel.forEach(t=>{const ln=d3.line().defined(r=>r[t.tag]!=null).x(r=>x(r._t)).y(r=>y(r[t.tag]));s+=`<path d="${ln(rows)}" fill="none" stroke="${col(t)}" stroke-width="1.6"/>`});
+  s+=ev.map((r,i)=>`<line x1="${x(r._t)}" x2="${x(r._t)}" y1="${m.t+h1+gap+2}" y2="${m.t+h1+gap+12}" stroke="var(--ink3)" stroke-width="2" data-info="doc|${esc(r.doc)}" style="cursor:pointer"><title>${esc(r.ts+' · '+r.ty+(r.k==='Both'?' (both kilns)':'')+' · '+r.det)}</title></line>`).join('');
+  s+=tests.map((r,i)=>`<circle cx="${x(r._t)}" cy="${yf(r.fe)}" r="${PLC.day?5:3.5}" fill="${r.fe<75?'var(--bad)':'var(--c1)'}" stroke="var(--card)" stroke-width="1.5" data-info="plctest|${M.tests.indexOf(M.tests.find(z=>z.ts===r.ts))}" style="cursor:pointer"/>`).join('');
+  s+=`<line id="plcx" y1="${m.t}" y2="${m.t+h1+gap+h2}" stroke="var(--ink3)" stroke-width="1" visibility="hidden"/><rect id="plchit" x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${h1}" fill="transparent"/></svg><div class="tip" hidden></div>`;
+  if(!rows.length)s=`<div class="empty">No PLC readings on this day.</div>`;box.innerHTML=s;if(!rows.length)return;
+  const tip=box.querySelector('.tip'),cx=box.querySelector('#plcx'),bis=d3.bisector(r=>r._t).center;
+  box.querySelector('#plchit').addEventListener('pointermove',e=>{const px=d3.pointer(e)[0],tt=x.invert(px),r=rows[bis(rows,tt)];if(!r)return;cx.setAttribute('x1',x(r._t));cx.setAttribute('x2',x(r._t));cx.setAttribute('visibility','visible');
+    const nt=tests.reduce((a,b)=>Math.abs(b._t-r._t)<Math.abs((a?._t??Infinity)-r._t)?b:a,null);
+    tip.innerHTML=`<b>${esc(d3.timeFormat('%-d %b, %H:%M')(r._t))}</b> <span class="muted">10-min average</span>`+sel.map(t=>`<div><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${col(t)}"></i> ${esc(t.name)}: <b>${r[t.tag]==null?'fault':nf(r[t.tag],f1)}</b> ${esc(t.unit.replace(/ \(.*\)/,''))}</div>`).join('')+(nt&&Math.abs(nt._t-r._t)<=60*60e3?`<div class="muted">Nearest lab test ${esc(nt.ts.slice(11))}: Fe(M) ${f2(nt.fe)}%</div>`:'');
+    tip.hidden=false;const tw=tip.offsetWidth;tip.style.left=Math.min(Math.max(0,x(r._t)+12),W-tw)+'px';tip.style.top='10px'});
+  box.querySelector('#plchit').addEventListener('pointerleave',()=>{tip.hidden=true;cx.setAttribute('visibility','hidden')})};
+INFO.plctest=i=>{const M=D.plc_meta,r=M.tests[+i];const t=pT(r.ts);const key=['HOOD_INLET_AI','ZONE_6_TEMP_FB','ZONE_2_TEMP_FB','ID_FAN_AMP_FB','CD_TEMP_AI'];
+  D.plc_10m.forEach(z=>z._t||(z._t=pT(z.t)));const at=h=>{const tt=d3.timeHour.offset(t,-h);return D.plc_10m.reduce((a,b)=>Math.abs(b._t-tt)<Math.abs(a._t-tt)?b:a)};
+  const rows=[0,1,2,3].map(h=>{const z=at(h);const o={when:h?`${h} h before`:'At the test'};key.forEach(k=>o[k]=z[k]);return o});
+  openInfo({title:`Kiln 2 lab test, ${r.ts}`,value:`Fe(M) ${f2(r.fe)}%${r.nm!=null?` · non-magnetic ${f2(r.nm)}%`:''}`,meaning:'Metallic iron in the sponge at the cooler discharge, from the lab sheet. The table shows the Kiln 2 PLC readings (10-minute averages) at and before the test.',
+   how:`Hood inlet 2-hour average was ${r.dev>0?'+':''}${f1(r.dev)} °C against its 24-hour average, an hour before the test. The warning rule fires at −${M.rule.thr} °C or lower${r.dev<=-M.rule.thr?': it fired for this test.':'.'}`,
+   cols:[{h:'When',f:'when'},{h:'Hood inlet °C',f:'HOOD_INLET_AI',fmt:f1,n:1},{h:'Zone 6 °C',f:'ZONE_6_TEMP_FB',fmt:f1,n:1},{h:'Zone 2 °C',f:'ZONE_2_TEMP_FB',fmt:f1,n:1},{h:'ID fan A',f:'ID_FAN_AMP_FB',fmt:f1,n:1},{h:'Cooler discharge °C',f:'CD_TEMP_AI',fmt:f1,n:1}],rows,src:[r.doc]})};
+INFO.plcfeed=wf=>{const R=D.plc_meta.feed.filter(r=>r.wf===+wf);openInfo({title:`Weigh feeder ${wf}, Kiln 2`,value:`PLC ${f1(d3.sum(R,r=>r.plc))} t · totalizer ${f1(d3.sum(R,r=>r.tot))} t`,meaning:'Tonnes fed per day by this feeder, worked out two ways.',how:'PLC: the feed rate in t/h, averaged per minute and added up over the day. Totalizer: the difference between consecutive daily readings of the Kiln 2 feeder totalizer, from the photos posted in Office.',
+  cols:[{h:'Day',f:'d',fmt:dl},{h:'PLC (t)',f:'plc',fmt:f1,n:1},{h:'Totalizer (t)',f:'tot',fmt:f1,n:1}],rows:R,src:R.map(r=>r.doc)})};
+/* ---------- start ---------- */
+Promise.all([load('x_prod'),load('x_sales')]).then(()=>{G.latest=d3.max([d3.max(D.x_prod,r=>r.d),d3.max(D.x_sales,r=>r.d)]);G.earliest=d3.min(D.x_prod,r=>r.d);
+  G.to=G.latest;G.from=addD(G.latest,-89);route()}).catch(()=>{$('#page').innerHTML='<div class="card"><div class="empty">The plant data could not be loaded. Reload the page to try again.</div></div>'});
+fetch('data/brand.json').then(r=>r.ok?r.json():null).then(b=>{if(b&&b.logo&&/^\/_blob\//.test(b.logo)){document.querySelectorAll('img.logo').forEach(i=>{i.onload=()=>{i.hidden=false;document.querySelectorAll('.logotxt').forEach(t=>t.hidden=true)};i.src=b.logo})}}).catch(()=>{});
+
+/* ---------- chat ---------- */
+const chat=$('#chat'),log=$('#clog');let hist=[],busy=false;
+document.querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>{chat.hidden=false;$('#cin').focus()});$('#cclose').onclick=()=>chat.hidden=true;
+$('#sugg').onclick=e=>{const b=e.target.closest('button');if(b){$('#cin').value=b.textContent;ask()}};
+$('#cform').onsubmit=e=>{e.preventDefault();ask()};
+$('#cin').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}});
+const CHATDS={quality:['q','Cooler discharge lab tests every 2 h: d,t,k(K-01/K-02),camp,cday(campaign day),fe(Fe(M)%),nm(non-magnetic%),mag,s(sulphur%),fuse,conf,doc'],
+ product_house:['ph','Product house hourly tests: d,t,k,cday,fe,s,fuse,doc'],dpr:['dpr','Excel daily production reports per kiln: d,k,cday,feed(t/h),y(yield%),coal(t/t),ore(t/t),dolo,lumps,fines,sp(sponge t),lm,loss(min),doc'],
+ production:['prod','Daily production by grade (both kilns): d,a,b,f(fines),lm(low-mag),t(total) tonnes,doc'],feed:['feed','Weigh feeder totalizer: d,k,wf,m(material),q(t),doc'],events:['ev','Process events: d,k,ty(type),g(grade),det,doc'],
+ trucks:['trk','Raw material trucks sampled by the lab: d,m(material),mine(mine or source, names cleaned),tr(trader, if any),nc(name confidence high/medium),how(how the name was set),raw(name as written),size,fe(Fe(T)%),ash,fc,vm,mo(moisture%),loi,truck(plate),doc'],
+ sales:['sales','Dispatch lines: d,p(product),buyer(cleaned),braw(as written),dest,q(t),trips,veh(plate),doc'],despatch_quality:['dq','Despatch quality tests per truckload: d,p,buyer,fe(Fe(M)%),s,nm,q(t),veh,doc'],
+ fed_by_source:['cons','Feed by source from Excel daily production reports: d,k,m(material),mine,q(t),days(1 or 2 if the report covers two days),doc'],stock:['stock','Shed stock: d,p,o,i,x,c tonnes,doc'],
+ permits:['core.permits','Permits: key,m,mine,trader,q,lifted,bal,pct,date,valid,last,src'],prices:['price','Landed price sheets: d,m,mine,tr(trader),size,basic,freight,landed (Rs/t),period,doc'],
+ plc_tests:['plc.tests','Kiln 2 lab tests 4-21 Jul 2026 joined to PLC: d,ts,fe,nm,dev(hood inlet 2h mean minus 24h mean, deg C, 1h before test),doc'],plc_feeders:['plc.feed','Kiln 2 weigh feeders per day: d,wf,plc(t from PLC),tot(t from totalizer photo),doc']};
+async function dsRows(name){const [f]=CHATDS[name];if(f.startsWith('plc.')){await load('plc_meta');return D.plc_meta[f.slice(4)].map(r=>r.d?r:{d:r.ts.slice(0,10),...r})}if(f.startsWith('core.')){await load('core');return D.core[f.slice(5)]}await load('x_'+f);return D['x_'+f]}
+const TOOLS=[
+ {name:'query',description:'Get rows from one dataset. Datasets: '+Object.entries(CHATDS).map(([k,v])=>k+' = '+v[1]).join('; ')+'. Dates YYYY-MM-DD. Each row carries doc (or src), the id of its source document.',
+  inputSchema:{type:'object',properties:{dataset:{type:'string',enum:Object.keys(CHATDS)},from:{type:'string'},to:{type:'string'},contains:{type:'object',description:'field to text it must contain, case-insensitive'},limit:{type:'number',description:'max rows returned, default 150, at most 400'}},required:['dataset']},
+  execute:async({dataset,from,to,contains,limit})=>{let r=await dsRows(dataset);if(!r)throw new Error('unknown dataset');
+   if(from)r=r.filter(x=>x.d&&x.d>=from);if(to)r=r.filter(x=>x.d&&x.d.slice(0,to.length)<=to);
+   if(contains)for(const[k,v]of Object.entries(contains))r=r.filter(x=>String(x[k]??'').toLowerCase().includes(String(v).toLowerCase()));
+   return{total_rows:r.length,rows:r.slice(-Math.min(400,limit||150)).map(x=>x.src?{...x,src:x.src.slice(0,3)}:x)}}},
+ {name:'summarise',description:'Average, total, count, min and max of one numeric field, grouped by up to two fields (e.g. k, camp, p, buyer, m, src, or month). Use this rather than many rows.',
+  inputSchema:{type:'object',properties:{dataset:{type:'string',enum:Object.keys(CHATDS)},field:{type:'string'},group_by:{type:'array',items:{type:'string'},description:'fields; use "month" or "week" for time'},from:{type:'string'},to:{type:'string'},contains:{type:'object'}},required:['dataset','field']},
+  execute:async({dataset,field,group_by=[],from,to,contains})=>{let r=await dsRows(dataset);if(from)r=r.filter(x=>x.d&&x.d>=from);if(to)r=r.filter(x=>x.d&&x.d.slice(0,to.length)<=to);
+   if(contains)for(const[k,v]of Object.entries(contains))r=r.filter(x=>String(x[k]??'').toLowerCase().includes(String(v).toLowerCase()));
+   const key=x=>group_by.map(g=>g==='month'?String(x.d).slice(0,7):g==='week'?weekOf(x.d):String(x[g]??'none')).join(' | ');
+   const g=d3.rollups(r.filter(x=>x[field]!=null),v=>({n:v.length,mean:+d3.mean(v,x=>x[field]).toFixed(3),sum:+d3.sum(v,x=>x[field]).toFixed(2),min:d3.min(v,x=>x[field]),max:d3.max(v,x=>x[field]),docs:[...new Set(v.map(x=>x.doc||(x.src||[])[0]).filter(Boolean))].slice(-3)}),key);
+   return{groups:g.slice(0,300).map(([k,v])=>({group:k||'all',...v}))}}},
+ {name:'get_document',description:'Read one source document by id: group, sender, time, type, reading notes and its text if it is a message or PDF.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},
+  execute:async({id})=>{await loadDocs();const d=DOCS[id];if(!d)throw new Error('no such document');return{...d,text:d.text?d.text.slice(0,2500):undefined,img:undefined}}},
+ {name:'search_messages',description:'Search WhatsApp message and PDF text behind the data for words, e.g. "shutdown", "kiln 1 stopped", "accretion".',inputSchema:{type:'object',properties:{text:{type:'string'},limit:{type:'number'}},required:['text']},
+  execute:async({text,limit})=>{await loadDocs();const q=text.toLowerCase().split(/\s+/).filter(Boolean);const out=[];
+   for(const[id,d]of Object.entries(DOCS)){const tl=((d.text||'')+' '+(d.type||'')+' '+(d.title||'')).toLowerCase();if(q.every(w=>tl.includes(w)))out.push({id,at:d.at,chat:d.chat,by:d.by,snippet:(d.text||d.title||'').slice(0,300)})}
+   out.sort((a,b)=>a.at<b.at?1:-1);return{matches:out.length,top:out.slice(0,Math.min(25,limit||15))}}}];
+const SYS=()=>`You answer questions about SEJPL, a coal-based sponge iron plant with two rotary kilns (K-01 = Kiln 1, K-02 = Kiln 2), for the plant owner, who is not a metallurgist. Use the tools to get data; never guess a number. Production day runs 10:00 to 10:00. Fe(M) = metallic iron % (higher is better); non-magnetic % of kiln discharge (lower is better); magnetic = 100 - non-magnetic; Fe(T) = total iron in ore; ash/FC = coal ash and fixed carbon; campaign = a run of a kiln between relinings, campaign day = days into it. A-grade/B-grade are sponge quality classes; fines = small sponge; low-mag = reject; dolochar = burnt coal char; ESP dust = chimney filter dust. Newest data: ${G.latest}. The person is currently looking at ${G.from} to ${G.to}${G.kiln==='all'?'':' for '+kname(G.kiln)}; use that period unless they name another. Answer in short plain sentences with units. After each figure or claim cite the source documents used, written exactly as [[doc:ID]] with ids from doc, src or docs fields. Supplier and buyer names in the data are cleaned: spelling variants were merged, and some truck rows took the name written above them on the same sheet (nc=medium); say so when it matters. PLC data exists only for Kiln 2 (identified from feeder totals, still to be confirmed by the plant), 4 to 21 July 2026; correlations found there are moderate (about 0.4) and come from 18 days, so never present them as proven causes. If the data cannot answer, say what is missing. No markdown headings, tables or emoji.`;
+function addMsg(cls,text){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function renderAnswer(el,text){el.replaceChildren();const parts=text.split(/(\[\[doc:[^\]]+\]\])/g);let n=0;const seen={};
+  for(const p of parts){const m=p.match(/^\[\[doc:([^\]]+)\]\]$/);if(m){const id=m[1].trim();if(!(id in seen))seen[id]=++n;const b=document.createElement('button');b.className='cite';b.type='button';b.textContent='source '+seen[id];b.title=id;b.dataset.info='doc|'+id;el.appendChild(b)}else el.appendChild(document.createTextNode(p.replace(/\*\*/g,'')))}}
+let samplerP=null;const sampler=()=>samplerP||(samplerP=(window.claude&&window.claude.use?window.claude.use('sample'):Promise.resolve(null)).catch(()=>null));
+async function remoteAsk(messages,onStep){const tools=TOOLS.map(t=>({name:t.name,description:t.description,input_schema:t.inputSchema}));let msgs=messages.map(m=>({role:m.role,content:m.content}));
+  for(let i=0;i<10;i++){const r=await fetch('api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({system:SYS(),messages:msgs,tools})});
+    if(!r.ok)throw new Error('The chat service answered '+r.status);const j=await r.json();const uses=j.content.filter(c=>c.type==='tool_use');const text=j.content.filter(c=>c.type==='text').map(c=>c.text).join('');
+    if(!uses.length)return text;msgs.push({role:'assistant',content:j.content});const res=[];
+    for(const u of uses){onStep(u.name);let out;try{out=JSON.stringify(await TOOLS.find(t=>t.name===u.name).execute(u.input))}catch(e){out='Error: '+e.message}res.push({type:'tool_result',tool_use_id:u.id,content:out.slice(0,60000)})}
+    msgs.push({role:'user',content:res})}throw new Error('Too many steps')}
+async function ask(){const q=$('#cin').value.trim();if(!q||busy||!G.latest)return;busy=true;$('#cin').value='';$('#sugg').hidden=true;
+  addMsg('u',q);hist.push({role:'user',content:q});const a=addMsg('a','Thinking…');const step=t=>{a.textContent={query:'Reading the plant data…',summarise:'Working out the figures…',get_document:'Opening a source document…',search_messages:'Searching the messages…'}[t]||'Working…'};
+  try{const s=await sampler();let text;
+    if(s){const tools=TOOLS.map(t=>({...t,execute:async inp=>{step(t.name);return t.execute(inp)}}));const msgs=hist.map((m,i)=>i===0?{role:'user',content:SYS()+'\n\nQuestion: '+m.content}:m);
+      const r=await s(msgs,{tools,cache:false,modelTier:'default',onText:({text})=>renderAnswer(a,text)});text=r.text}
+    else text=await remoteAsk(hist,step);
+    renderAnswer(a,text);hist.push({role:'assistant',content:text})}
+  catch(e){hist.pop();a.textContent=e&&e.code==='rate_limited'?'Too many questions just now. Wait a minute and ask again.':e&&e.code==='not_granted'?'Chat was not allowed for this page.':'The answer could not be fetched. '+(e&&e.message?e.message:'')}
+  busy=false;log.scrollTop=log.scrollHeight}
+
+}
+</script>
+</body>
+</html>
